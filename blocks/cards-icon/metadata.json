@@ -1,0 +1,18 @@
+{
+  "variantName": "cards-icon",
+  "baseBlock": "cards",
+  "canonicalModel": "standalone",
+  "visualCharacteristics": {
+    "purpose": "Feature items with an icon, heading and text, without card chrome",
+    "description": "Four items in a row (4x1), each with an icon, heading and text with inline links."
+  },
+  "contentPattern": {
+    "structure": "one row per item: icon | heading and text with inline links",
+    "description": "Repeating icon + heading + text items flowing in a grid are Cards. Four icon-topped feature items with heading and linked text, no card chrome"
+  },
+  "options": [],
+  "sourceUrl": "https://particuliers.engie.fr/",
+  "sectionMetadata": null,
+  "usage": "Advantages / reassurance rows (four items).",
+  "reuseGuidance": "Use for icon-topped feature lists. For photo cards use cards-highlight."
+}

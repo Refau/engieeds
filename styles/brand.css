@@ -1,0 +1,85 @@
+/*
+ * ENGIE particuliers brand tokens.
+ * Extracted from https://particuliers.engie.fr/ computed styles (migration-work/brand.json).
+ */
+
+:root {
+  /* colors */
+  --background-color: #fff;
+  --light-color: #ebeef1;
+  --dark-color: #0b2d4e;
+  --text-color: #171d21;
+  --text-muted-color: #334551;
+  --link-color: #007acd;
+  --link-hover-color: #005aa0;
+
+  /* ENGIE palette */
+  --engie-blue: #007acd;
+  --engie-blue-dark: #005aa0;
+  --engie-blue-800: #004478;
+  --engie-blue-900: #0b2d4e;
+  --engie-grey-100: #ebeef1;
+  --engie-grey-700: #334551;
+  --engie-white: #fff;
+  --engie-gradient-blue: linear-gradient(282deg, #0b2d4e 17.46%, #004478 69.97%);
+
+  /* buttons */
+  --button-primary-bg: #007acd;
+  --button-primary-bg-hover: #005aa0;
+  --button-primary-color: #fff;
+  --button-white-bg: #fff;
+  --button-white-bg-hover: #ebeef1;
+  --button-white-color: #007acd;
+  --button-white-color-hover: #005aa0;
+  --button-padding: 10px 15px;
+  --button-min-height: 44px;
+  --button-radius: 0;
+  --button-transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+
+  /* fonts */
+  --body-font-family: lato, lato-fallback, -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, 'Helvetica Neue', arial, sans-serif;
+  --heading-font-family: lato, lato-fallback, -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, 'Helvetica Neue', arial, sans-serif;
+
+  /* body sizes */
+  --body-font-size-m: 16px;
+  --body-font-size-s: 14px;
+  --body-font-size-xs: 12px;
+  --body-line-height: 1.2;
+
+  /* heading sizes (mobile) */
+  --heading-font-size-xxl: 20px;
+  --heading-font-size-xl: 24px;
+  --heading-font-size-l: 18px;
+  --heading-font-size-m: 16px;
+  --heading-font-size-s: 16px;
+  --heading-font-size-xs: 14px;
+  --heading-line-height: 1.2;
+
+  /* spacing */
+  --section-spacing: 30px;
+  --section-padding-colored: 50px;
+  --content-max-width: 1000px;
+  --content-gutter: 15px;
+  --card-radius: 10px;
+
+  /* nav height */
+  --nav-height: 132px;
+}
+
+@media (width >= 1200px) {
+  :root {
+    --nav-height: 195px;
+  }
+}
+
+@media (width >= 900px) {
+  :root {
+    /* heading sizes (desktop) */
+    --heading-font-size-xxl: 24px;
+    --heading-font-size-xl: 28px;
+    --heading-font-size-l: 18px;
+    --heading-font-size-m: 16px;
+    --heading-font-size-s: 16px;
+    --heading-font-size-xs: 14px;
+  }
+}

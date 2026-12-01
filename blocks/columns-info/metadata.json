@@ -1,0 +1,18 @@
+{
+  "variantName": "columns-info",
+  "baseBlock": "columns",
+  "canonicalModel": "standalone",
+  "visualCharacteristics": {
+    "purpose": "Side-by-side info notices with an info icon, bold title, text and link",
+    "description": "Two info blocks side by side (50-50, vertically centered), each with an info icon, bold title, text and link."
+  },
+  "contentPattern": {
+    "structure": "one row: per column, an optional leading icon, bold title, text and link",
+    "description": "A fixed set of two different notices side by side is Columns. Two 50-50 info notices with info icon, bold title, text and link"
+  },
+  "options": [],
+  "sourceUrl": "https://particuliers.engie.fr/",
+  "sectionMetadata": null,
+  "usage": "Two 50-50 informational notices.",
+  "reuseGuidance": "Use for side-by-side notices. For an image-beside-text promo use columns-banner."
+}

@@ -1,0 +1,20 @@
+{
+  "variantName": "columns-banner",
+  "baseBlock": "columns",
+  "canonicalModel": "standalone",
+  "visualCharacteristics": {
+    "purpose": "Rounded promotional banner with an image beside award text and CTA",
+    "description": "Rounded card with a dark blue linear gradient (blue-900 to blue-800, 282deg): photo on the left, award text, description and white CTA \"Je choisis ENGIE\" on the right."
+  },
+  "contentPattern": {
+    "structure": "one row: image | heading or text, description, CTA link",
+    "description": "A fixed image-beside-text layout that never wraps into a grid is Columns. Rounded gradient card: photo left, award text and CTA right"
+  },
+  "options": [],
+  "sourceUrl": "https://particuliers.engie.fr/",
+  "sectionMetadata": {
+    "style": "blue-gradient"
+  },
+  "usage": "Single promotional or award banner with image left and text right.",
+  "reuseGuidance": "Use for one image-beside-text banner. For several side-by-side notices use columns-info."
+}

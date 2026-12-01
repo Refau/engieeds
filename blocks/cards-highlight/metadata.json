@@ -1,0 +1,20 @@
+{
+  "variantName": "cards-highlight",
+  "baseBlock": "cards",
+  "canonicalModel": "standalone",
+  "visualCharacteristics": {
+    "purpose": "Grid of image cards linking to detail pages, typically on a dark band",
+    "description": "Dark navy (#0b2d4e) band with white H2 \"A ne pas manquer\" and four white image cards (title link, text, optional Promo badge, arrow icon)."
+  },
+  "contentPattern": {
+    "structure": "one row per card: image | optional short badge paragraph, linked heading, text",
+    "description": "Repeating look-alike items linking to detail pages are Cards. Four white image cards with linked title, text, badge and arrow on a dark band"
+  },
+  "options": [],
+  "sourceUrl": "https://particuliers.engie.fr/",
+  "sectionMetadata": {
+    "style": "dark-blue"
+  },
+  "usage": "Four-up \"do not miss\" highlight cards.",
+  "reuseGuidance": "Use for image cards linking to detail pages. For icon-only feature items use cards-icon."
+}

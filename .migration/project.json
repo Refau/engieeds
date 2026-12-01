@@ -1,0 +1,12 @@
+{
+  "type": "da",
+  "sites": {
+    "engieeds": {
+      "previewOrg": "Refau",
+      "previewSite": "engieeds",
+      "contentHostUrl": "https://content.da.live/refau/engieeds/",
+      "libraryUrl": "https://main--sta-boilerplate--aemdemos.aem.page/tools/sidekick/library.json",
+      "botProtected": true
+    }
+  }
+}

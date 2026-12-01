@@ -1,0 +1,193 @@
+{
+  "metadata": {
+    "projectType": "da"
+  },
+  "templates": [
+    {
+      "name": "home",
+      "urls": [
+        "https://particuliers.engie.fr/"
+      ],
+      "representativeUrl": "https://particuliers.engie.fr/",
+      "description": "ENGIE particuliers home page: photo hero with promo box, contact options, award banner, offer tabs, highlights, FAQ, advantages, info notices and legal mentions",
+      "urlPattern": "/",
+      "blocks": [
+        {
+          "name": "hero-promo-box",
+          "instances": [
+            ".c-headerHomepage"
+          ]
+        },
+        {
+          "name": "cards-contact",
+          "instances": [
+            "ul.c-contact5Entry__content"
+          ]
+        },
+        {
+          "name": "columns-banner",
+          "instances": [
+            ".c-eventBanner3"
+          ]
+        },
+        {
+          "name": "tabs-icon-cards",
+          "instances": [
+            "section.c-tabsOptionsServices"
+          ]
+        },
+        {
+          "name": "cards-highlight",
+          "instances": [
+            ".c-quickAccess2__cards"
+          ]
+        },
+        {
+          "name": "accordion-faq",
+          "instances": [
+            ".c-accordion2__main"
+          ]
+        },
+        {
+          "name": "cards-icon",
+          "instances": [
+            ".c-reinsurance"
+          ]
+        },
+        {
+          "name": "columns-info",
+          "instances": [
+            ".c-column"
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "id": "rc3",
+          "name": "Hero",
+          "selector": [
+            "#siteContent > div.headerHP",
+            "div.headerHP.section"
+          ],
+          "style": null,
+          "blocks": [
+            "hero-promo-box"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "rc5",
+          "name": "Three ways to join",
+          "selector": [
+            "#siteContent > div.contact_container",
+            "div.contact_container.section"
+          ],
+          "style": "centered",
+          "blocks": [
+            "cards-contact"
+          ],
+          "defaultContent": [
+            "p.c-contact5Entry__title"
+          ]
+        },
+        {
+          "id": "rc7",
+          "name": "Customer service award banner",
+          "selector": [
+            "#siteContent > div.eventBanner3Promo",
+            "div.eventBanner3Promo.section"
+          ],
+          "style": "blue-gradient",
+          "blocks": [
+            "columns-banner"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "rc9",
+          "name": "Explore offers tabs",
+          "selector": [
+            "#siteContent > div.tabsOptionsServices",
+            "div.tabsOptionsServices.section"
+          ],
+          "style": null,
+          "blocks": [
+            "tabs-icon-cards"
+          ],
+          "defaultContent": [
+            "h2.c-tabsOptionsServices__title"
+          ]
+        },
+        {
+          "id": "rc11",
+          "name": "Do not miss",
+          "selector": [
+            "#siteContent > div.flipPanel2",
+            "div.flipPanel2.section"
+          ],
+          "style": "dark-blue",
+          "blocks": [
+            "cards-highlight"
+          ],
+          "defaultContent": [
+            "h2.c-quickAccess2__title"
+          ]
+        },
+        {
+          "id": "rc13",
+          "name": "FAQ",
+          "selector": [
+            "#siteContent > div.accordion",
+            "div.accordion.section"
+          ],
+          "style": null,
+          "blocks": [
+            "accordion-faq"
+          ],
+          "defaultContent": [
+            "h2.c-accordion2__title"
+          ]
+        },
+        {
+          "id": "rc14",
+          "name": "Advantages",
+          "selector": [
+            "#siteContent > div.advantagesv2",
+            "div.advantagesv2.section"
+          ],
+          "style": null,
+          "blocks": [
+            "cards-icon"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "rc16",
+          "name": "Info notices",
+          "selector": [
+            "#siteContent > div.columnsControl",
+            "div.columnsControl.section"
+          ],
+          "style": null,
+          "blocks": [
+            "columns-info"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "rc18",
+          "name": "Legal notices",
+          "selector": [
+            "#siteContent > div.legalNotice3",
+            "div.legalNotice3.section"
+          ],
+          "style": null,
+          "blocks": [],
+          "defaultContent": [
+            ".c-legalMention3"
+          ]
+        }
+      ]
+    }
+  ]
+}

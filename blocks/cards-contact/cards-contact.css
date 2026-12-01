@@ -1,0 +1,123 @@
+/* cards-contact: source .c-contact5Entry__content / .c-contactCard5 (particuliers.engie.fr) */
+
+.cards-contact ul:has(> .cards-contact-card) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+.cards-contact .cards-contact-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px 15px;
+  border-radius: 10px;
+  box-shadow: rgb(0 0 0 / 20%) 0 1px 10px 0;
+  background-color: var(--background-color);
+  color: var(--text-color);
+  font-size: var(--body-font-size-m);
+  line-height: 1.2;
+  text-align: left;
+  transition: transform 0.2s;
+}
+
+.cards-contact .cards-contact-card:hover,
+.cards-contact .cards-contact-card:focus-within {
+  transform: translateY(-10px);
+}
+
+/* chevron (source svg.c-contactCard5__chevron, 24x24, fill #000 / #fff on highlight) */
+.cards-contact .cards-contact-card::after {
+  content: '';
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  background-color: #000;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M13.9,12,6.6,4.7,8,3.3,16.7,12,8,20.7,6.6,19.3Z'/%3E%3C/svg%3E") center / 24px 24px no-repeat;
+}
+
+/* round avatar (source .c-contactCard5__canva) */
+.cards-contact .cards-contact-card-image {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: #e7eefc;
+  line-height: 0;
+}
+
+.cards-contact .cards-contact-card-image picture {
+  display: block;
+}
+
+.cards-contact .cards-contact-card-image img {
+  display: block;
+  width: 50px;
+  height: 50px;
+  max-width: 100%;
+  object-fit: cover;
+}
+
+/* title + text (source .c-contactCard5__content: grid, gap 5px) */
+.cards-contact .cards-contact-card-body {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 5px;
+  min-width: 0;
+}
+
+.cards-contact .cards-contact-card-body h3,
+.cards-contact .cards-contact-card-body h4,
+.cards-contact .cards-contact-card-body strong {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 21.6px;
+}
+
+.cards-contact .cards-contact-card-body p {
+  margin: 0;
+  font-size: var(--body-font-size-s);
+  line-height: 16.8px;
+}
+
+.cards-contact .cards-contact-card-body a:any-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cards-contact .cards-contact-linked .cards-contact-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+
+/* highlighted tile: the card carrying the link (source .c-contactCard5--highlight) */
+.cards-contact .cards-contact-card.cards-contact-linked {
+  background-color: #182663;
+  color: var(--engie-white);
+}
+
+.cards-contact .cards-contact-card.cards-contact-linked::after {
+  background-color: var(--engie-white);
+}
+
+@media (width >= 900px) {
+  .cards-contact ul:has(> .cards-contact-card) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px 20px;
+  }
+
+  .cards-contact .cards-contact-card {
+    padding: 30px 15px;
+  }
+}

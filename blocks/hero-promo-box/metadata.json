@@ -1,0 +1,18 @@
+{
+  "variantName": "hero-promo-box",
+  "baseBlock": "hero",
+  "canonicalModel": "standalone",
+  "visualCharacteristics": {
+    "purpose": "Homepage hero with a photo background, headline, a side promo box with CTA, and trust indicators",
+    "description": "Full-width photo background (night house image) with H1 on the left, a white promo box (Star Academy offer: title, date badge, description, CTA) on the right, trust indicators (4.5/5 rating, ESCDA 2027 badge) along the bottom. Photo background belongs to the hero block, so the section is not colored."
+  },
+  "contentPattern": {
+    "structure": "row 1: background image; row 2: one cell with H1, then a promo H2, optional short date badge paragraph, description and CTA link, then rating text and badge image (or three cells: main | promo | trust)",
+    "description": "Photo background with headline, promo and CTA is a hero; everything belongs to the one block. Photo hero with side promo box and trust badges"
+  },
+  "options": [],
+  "sourceUrl": "https://particuliers.engie.fr/",
+  "sectionMetadata": null,
+  "usage": "Top of the homepage when a photo hero carries a promotional offer box and trust badges.",
+  "reuseGuidance": "Use for photo heroes with a side offer box. For a plain photo hero with only a headline, use hero."
+}

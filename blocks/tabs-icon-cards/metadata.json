@@ -1,0 +1,18 @@
+{
+  "variantName": "tabs-icon-cards",
+  "baseBlock": "tabs",
+  "canonicalModel": "standalone",
+  "visualCharacteristics": {
+    "purpose": "Tabbed offer explorer: icon tab labels, each panel a grid of image cards",
+    "description": "White section, H2 title above a tab nav of three icon tabs (Energies, Travaux, Economies); each panel shows four cards with image, optional Promo badge, linked H3 and text."
+  },
+  "contentPattern": {
+    "structure": "one row per tab: tab label (optional icon + text) | panel content as repeating image, optional short badge paragraph, linked heading and text (each picture or heading starts a new card)",
+    "description": "Interactive tabbed component; every tab label, icon and card kept in its panel. Icon tab labels; each panel a 4-up grid of image cards with promo badge"
+  },
+  "options": [],
+  "sourceUrl": "https://particuliers.engie.fr/",
+  "sectionMetadata": null,
+  "usage": "Grouping offer cards by category behind icon tabs.",
+  "reuseGuidance": "Use when cards are grouped by tab. For plain tabs with free content the panel is left as authored when it has no headings."
+}

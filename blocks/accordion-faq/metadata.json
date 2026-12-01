@@ -1,0 +1,18 @@
+{
+  "variantName": "accordion-faq",
+  "baseBlock": "accordion",
+  "canonicalModel": "standalone",
+  "visualCharacteristics": {
+    "purpose": "FAQ list of collapsible questions with chevrons",
+    "description": "White section, H2 then seven collapsible questions with chevrons."
+  },
+  "contentPattern": {
+    "structure": "one row per item: question | answer (rich text with links)",
+    "description": "Collapsible Q&A is an interactive Accordion. FAQ list with chevron toggles"
+  },
+  "options": [],
+  "sourceUrl": "https://particuliers.engie.fr/",
+  "sectionMetadata": null,
+  "usage": "FAQ sections.",
+  "reuseGuidance": "Use for any collapsible question/answer list."
+}

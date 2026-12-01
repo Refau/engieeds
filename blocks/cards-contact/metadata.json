@@ -1,0 +1,20 @@
+{
+  "variantName": "cards-contact",
+  "baseBlock": "cards",
+  "canonicalModel": "standalone",
+  "visualCharacteristics": {
+    "purpose": "Row of contact option tiles (avatar/icon, title, short text, link)",
+    "description": "White section, centered title \"Trois facons de rejoindre ENGIE\" above three look-alike option tiles (avatar/icon, title, short text, arrow); the middle tile (Souscrire en ligne) is highlighted in navy."
+  },
+  "contentPattern": {
+    "structure": "one row per tile: image or icon | title, short text, link (a tile with one link is fully clickable)",
+    "description": "Repeating look-alike items (image + title + text + link) are Cards. Three horizontal option tiles with round avatar, title, text, arrow; middle tile highlighted"
+  },
+  "options": [],
+  "sourceUrl": "https://particuliers.engie.fr/",
+  "sectionMetadata": {
+    "style": "centered"
+  },
+  "usage": "Contact / subscription entry points shown as three horizontal tiles.",
+  "reuseGuidance": "Use for small horizontal option tiles with a round avatar. For larger image cards use cards-highlight."
+}

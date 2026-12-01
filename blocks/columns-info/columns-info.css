@@ -1,0 +1,102 @@
+/* columns-info: side-by-side info notices (source .c-column > .c-infoBlock4) */
+.columns-info {
+  color: #171d21;
+  font-size: 16px;
+  line-height: 19.2px;
+}
+
+.columns-info > .columns-info-row {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.columns-info > .columns-info-row + .columns-info-row {
+  margin-top: 20px;
+}
+
+/* notice column: 24px info icon + 10px gap + body */
+.columns-info .columns-info-col {
+  position: relative;
+  min-width: 0;
+}
+
+.columns-info .columns-info-col:not(.columns-info-has-icon, .columns-info-img-col) {
+  min-height: 24px;
+  padding-left: 34px;
+}
+
+/* info "i" circle icon (source inline SVG .c-infoBlock4__icon, fill #005aa0) */
+.columns-info .columns-info-col:not(.columns-info-has-icon, .columns-info-img-col)::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  background-color: #005aa0;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M1 12c0 6.075 4.925 11 11 11s11-4.925 11-11S18.075 1 12 1 1 5.925 1 12zm20 0a9 9 0 11-18 0 9 9 0 0118 0zm-7.996 1.998h.999v2h-4v-2h1v-2h-1v-2h3v4zm-.003-6a1 1 0 11-2 0 1 1 0 012 0z'/%3E%3C/svg%3E") center / 24px 24px no-repeat;
+}
+
+.columns-info .columns-info-col p {
+  margin: 0;
+}
+
+/* bold title paragraph (source .c-infoBlock4__title) */
+.columns-info .columns-info-col p:has(> strong:only-child) {
+  margin: 0 0 5px;
+  color: #005aa0;
+  font-weight: 700;
+}
+
+.columns-info .columns-info-col a:any-link {
+  color: var(--link-color);
+  text-decoration: underline;
+  text-underline-position: under;
+}
+
+.columns-info .columns-info-col a:hover {
+  color: var(--link-hover-color);
+}
+
+/* authored icon image variant */
+.columns-info .columns-info-has-icon {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  column-gap: 10px;
+  align-content: start;
+}
+
+.columns-info .columns-info-has-icon > * {
+  grid-column: 2;
+}
+
+.columns-info .columns-info-has-icon > .columns-info-icon {
+  grid-column: 1;
+  grid-row: 1 / span 10;
+  margin: 0;
+  line-height: 0;
+}
+
+.columns-info .columns-info-icon img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.columns-info .columns-info-img-col img {
+  display: block;
+  width: 100%;
+}
+
+@media (width >= 900px) {
+  .columns-info > .columns-info-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .columns-info .columns-info-col {
+    flex: 1 1 0;
+  }
+}

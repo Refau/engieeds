@@ -1,0 +1,19 @@
+{
+  "status": "success",
+  "url": "https://particuliers.engie.fr/",
+  "path": "index",
+  "timestamp": "2026-12-01T09:53:06.609Z",
+  "title": "ENGIE : 1er fournisseur d’électricité verte et de gaz naturel en France",
+  "template": "home",
+  "blocks": [
+    "hero-promo-box",
+    "cards-contact",
+    "columns-banner",
+    "tabs-icon-cards",
+    "cards-highlight",
+    "accordion-faq",
+    "cards-icon",
+    "columns-info"
+  ],
+  "importScript": "57cd65986c9c"
+}
