@@ -544,14 +544,14 @@ header nav a.button.primary:focus-visible {
 
 header nav a.button.secondary:any-link {
   background: var(--background-color);
-  color: var(--link-color);
+  color: var(--button-white-color);
 }
 
 header nav a.button.secondary:hover,
 header nav a.button.secondary:focus-visible {
-  border-color: var(--link-hover-color);
-  background: #ebeef1;
-  color: var(--link-hover-color);
+  border-color: var(--button-white-color-hover);
+  background: var(--button-white-bg-hover);
+  color: var(--button-white-color-hover);
 }
 
 header nav a.button img {
@@ -611,15 +611,15 @@ header .nav-search-submit.button {
   border: 1px solid #60798b;
   border-left: 0;
   border-radius: 0;
-  background: rgb(5 43 80 / 8%);
-  color: var(--text-muted-color);
+  background: var(--button-primary-bg);
+  color: var(--button-primary-color);
   font: inherit;
   cursor: pointer;
   transition: var(--button-transition);
 }
 
 header .nav-search-submit.button:hover {
-  background: rgb(5 43 80 / 16%);
+  background: var(--button-primary-bg-hover);
 }
 
 header .nav-search-close {
@@ -737,9 +737,9 @@ header .nav-banner strong {
 
   header nav .nav-tools a.nav-login:hover,
   header nav .nav-tools a.nav-login:focus-visible {
-    border-color: var(--link-hover-color);
+    border-color: var(--button-white-color-hover);
     background: transparent;
-    color: var(--link-hover-color);
+    color: var(--button-white-color-hover);
   }
 
   header nav .nav-bar,

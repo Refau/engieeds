@@ -24,13 +24,13 @@
   --engie-gradient-blue: linear-gradient(282deg, #0b2d4e 17.46%, #004478 69.97%);
 
   /* buttons */
-  --button-primary-bg: #007acd;
-  --button-primary-bg-hover: #005aa0;
+  --button-primary-bg: #008836;
+  --button-primary-bg-hover: #006b2b;
   --button-primary-color: #fff;
   --button-white-bg: #fff;
-  --button-white-bg-hover: #ebeef1;
-  --button-white-color: #007acd;
-  --button-white-color-hover: #005aa0;
+  --button-white-bg-hover: #e8f5ec;
+  --button-white-color: #008836;
+  --button-white-color-hover: #006b2b;
   --button-padding: 10px 15px;
   --button-min-height: 44px;
   --button-radius: 0;
