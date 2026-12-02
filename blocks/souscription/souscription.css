@@ -1,0 +1,1036 @@
+/* Souscription — ENGIE subscription funnel prototype (mobile first, desktop from 900px) */
+/* stylelint-disable no-descending-specificity */
+
+.souscription {
+  --sous-blue: var(--engie-blue, #007acd);
+  --sous-border: #ccd4da;
+  --sous-muted: #60798b;
+  --sous-radius: 10px;
+
+  color: var(--text-color);
+  font-size: var(--body-font-size-m);
+  line-height: 1.2;
+}
+
+.souscription h2,
+.souscription h3,
+.souscription h4,
+.souscription p,
+.souscription ul,
+.souscription ol,
+.souscription dl,
+.souscription dd,
+.souscription fieldset {
+  margin: 0;
+}
+
+.souscription fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.souscription img {
+  display: block;
+}
+
+.souscription .souscription-icon {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+}
+
+/* demo notice */
+.souscription .souscription-demo {
+  margin-bottom: 20px;
+  padding: 10px 15px;
+  border-left: 4px solid #e07d00;
+  background: #fff4e5;
+  color: var(--text-color);
+  font-size: var(--body-font-size-s);
+}
+
+.souscription .souscription-demo-inline {
+  margin-top: 5px;
+  color: #a05a00;
+  font-size: var(--body-font-size-s);
+}
+
+/* shared controls */
+.souscription .button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 15px;
+  border: 1px solid var(--button-primary-bg);
+  border-radius: var(--button-radius);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: var(--button-transition);
+}
+
+.souscription .button.primary {
+  background: var(--button-primary-bg);
+  color: var(--button-primary-color);
+}
+
+.souscription .button.primary:hover,
+.souscription .button.primary:focus-visible {
+  border-color: var(--button-primary-bg-hover);
+  background: var(--button-primary-bg-hover);
+}
+
+.souscription .button.secondary {
+  background: var(--button-white-bg);
+  color: var(--button-white-color);
+}
+
+.souscription .button.secondary:hover,
+.souscription .button.secondary:focus-visible {
+  border-color: var(--button-white-color-hover);
+  background: var(--button-white-bg-hover);
+  color: var(--button-white-color-hover);
+}
+
+.souscription .button.is-disabled,
+.souscription .button.is-disabled:hover {
+  border-color: transparent;
+  background: rgb(5 43 80 / 8%);
+  color: var(--text-muted-color);
+  cursor: not-allowed;
+}
+
+.souscription button:focus-visible,
+.souscription input:focus-visible,
+.souscription a:focus-visible {
+  outline: 2px solid var(--sous-blue);
+  outline-offset: 2px;
+}
+
+.souscription .souscription-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link-color);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.souscription .souscription-back::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-bottom: 2px solid currentcolor;
+  border-left: 2px solid currentcolor;
+  transform: rotate(45deg);
+}
+
+.souscription .souscription-info {
+  display: flex;
+  gap: 15px;
+  align-items: flex-start;
+  margin: 20px 0;
+  padding: 15px;
+  border-radius: var(--sous-radius);
+  background: #f6f8f9;
+}
+
+.souscription .souscription-error {
+  min-height: 0;
+  color: #d30;
+  font-size: var(--body-font-size-s);
+}
+
+.souscription .souscription-error:empty {
+  display: none;
+}
+
+.souscription .souscription-error.is-ok {
+  color: #008836;
+}
+
+.souscription .souscription-success {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 20px 0;
+  padding: 15px;
+  border-radius: var(--sous-radius);
+  background: #e8f5ec;
+}
+
+.souscription .souscription-legal {
+  margin: 15px 0;
+  color: var(--text-muted-color);
+  font-size: var(--body-font-size-s);
+}
+
+.souscription .souscription-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  justify-content: center;
+  margin-top: 25px;
+}
+
+/* fields */
+.souscription .souscription-field {
+  position: relative;
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 15px;
+}
+
+.souscription .souscription-field label {
+  font-size: var(--body-font-size-s);
+}
+
+.souscription .souscription-field input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 48px;
+  padding: 0 15px;
+  border: 1px solid var(--sous-muted);
+  border-radius: 5px;
+  font: inherit;
+}
+
+.souscription .souscription-field input:disabled {
+  background: #f6f8f9;
+  cursor: not-allowed;
+}
+
+.souscription .souscription-field input[aria-invalid="true"] {
+  border-color: #d30;
+}
+
+.souscription .souscription-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+
+/* radio / checkbox choices */
+.souscription .souscription-radios {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.souscription .souscription-radios legend {
+  margin-bottom: 15px;
+}
+
+.souscription .souscription-inline {
+  flex-flow: row wrap;
+}
+
+.souscription .souscription-choice {
+  position: relative;
+}
+
+.souscription .souscription-choice input {
+  position: absolute;
+  opacity: 0;
+}
+
+.souscription .souscription-choice label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 50px;
+  padding: 12px 15px 12px 45px;
+  border: 1px solid var(--sous-muted);
+  border-radius: var(--sous-radius);
+  background: var(--background-color);
+  cursor: pointer;
+}
+
+.souscription .souscription-choice label::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--sous-muted);
+  border-radius: 50%;
+  background: var(--background-color);
+  transform: translateY(-50%);
+}
+
+.souscription .souscription-choice input[type="checkbox"] + label::before {
+  border-radius: 3px;
+}
+
+.souscription .souscription-choice input:checked + label {
+  border-color: var(--sous-blue);
+  box-shadow: inset 0 0 0 1px var(--sous-blue);
+}
+
+.souscription .souscription-choice input:checked + label::before {
+  border: 6px solid var(--sous-blue);
+}
+
+.souscription .souscription-choice input[type="checkbox"]:checked + label::before {
+  border: 0;
+  background: var(--sous-blue);
+}
+
+.souscription .souscription-choice input[type="checkbox"]:checked + label::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 22px;
+  width: 5px;
+  height: 10px;
+  border-right: 2px solid var(--engie-white, #fff);
+  border-bottom: 2px solid var(--engie-white, #fff);
+  transform: translateY(-65%) rotate(45deg);
+}
+
+.souscription .souscription-choice input:focus-visible + label {
+  outline: 2px solid var(--sous-blue);
+  outline-offset: 2px;
+}
+
+.souscription .souscription-consent label {
+  align-items: flex-start;
+  min-height: 0;
+  padding: 0 0 0 30px;
+  border: 0;
+  font-size: var(--body-font-size-s);
+}
+
+.souscription .souscription-consent label::before {
+  top: 0;
+  left: 0;
+  transform: none;
+}
+
+.souscription .souscription-consent input:checked + label {
+  box-shadow: none;
+}
+
+.souscription .souscription-consent + .souscription-consent {
+  margin-top: 15px;
+}
+
+/* ---------- step 1: projet ---------- */
+.souscription .souscription-projet {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.souscription .souscription-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  padding: 30px 20px 35px;
+  border: 1px solid #ccc;
+  border-radius: var(--sous-radius);
+  background: var(--background-color);
+}
+
+.souscription .souscription-card-title {
+  margin-bottom: 20px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.souscription .souscription-question {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 15px 5px 15px 10px;
+  border: 1px solid var(--sous-blue);
+  border-radius: var(--sous-radius);
+  background: var(--background-color);
+  box-shadow: inset 0 0 0 1px var(--sous-blue);
+  color: var(--sous-blue);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.souscription .souscription-question:disabled {
+  border-color: #7fbce6;
+  box-shadow: none;
+  color: #7fbce6;
+  cursor: default;
+}
+
+.souscription .souscription-question:disabled .souscription-icon {
+  opacity: 0.5;
+}
+
+.souscription .souscription-question.is-done {
+  border-color: var(--sous-border);
+  box-shadow: none;
+  color: var(--sous-muted);
+}
+
+.souscription .souscription-question.is-current {
+  border-color: var(--sous-blue);
+  box-shadow: inset 0 0 0 1px var(--sous-blue);
+  color: var(--sous-blue);
+}
+
+.souscription .souscription-question-row {
+  display: flex;
+  gap: 10px;
+}
+
+.souscription .souscription-promo {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  margin-top: 10px;
+  padding: 10px 15px;
+  border: 1px solid #c0d4f9;
+  border-radius: var(--sous-radius);
+  background: #e7eefc;
+}
+
+.souscription .souscription-promo img {
+  width: 70px;
+  height: auto;
+}
+
+.souscription .souscription-promo-field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--body-font-size-s);
+}
+
+.souscription .souscription-promo-field sup {
+  font-size: 0.6em;
+}
+
+.souscription .souscription-promo-input {
+  display: flex;
+}
+
+.souscription .souscription-promo-input input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 15px;
+  border: 1px solid var(--sous-muted);
+  border-right: 0;
+  border-radius: 5px 0 0 5px;
+  font: inherit;
+}
+
+.souscription .souscription-promo-apply {
+  height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0 5px 5px 0;
+  background: var(--button-primary-bg);
+  color: var(--button-primary-color);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.souscription .souscription-promo-apply:hover {
+  background: var(--button-primary-bg-hover);
+}
+
+.souscription .souscription-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.souscription .souscription-cta .button {
+  min-height: 60px;
+  padding: 15px 20px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.souscription .souscription-aside {
+  position: relative;
+}
+
+.souscription .souscription-hook {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.souscription .souscription-illustration img {
+  width: 100%;
+  max-width: 700px;
+  height: auto;
+  margin: 20px 0 0 auto;
+}
+
+/* layer (question panel) */
+.souscription .souscription-layer {
+  box-sizing: border-box;
+  padding: 25px 20px 30px;
+  border-radius: var(--sous-radius);
+  background: var(--background-color);
+  box-shadow: 0 2px 25px 0 rgb(0 0 0 / 16%);
+  text-align: left;
+}
+
+.souscription .souscription-layer-title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.souscription .souscription-layer-subtitle {
+  margin-top: 25px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.souscription .souscription-layer > .button,
+.souscription .souscription-calendar > .button {
+  display: flex;
+  margin: 25px auto 0;
+}
+
+.souscription .souscription-layer .souscription-actions {
+  margin-top: 20px;
+}
+
+.souscription .souscription-cards {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin-top: 30px;
+}
+
+.souscription .souscription-choice-card label {
+  flex-direction: column;
+  justify-content: center;
+  width: 157px;
+  min-height: 101px;
+  padding: 10px;
+  text-align: center;
+}
+
+.souscription .souscription-choice-card label::before {
+  top: 10px;
+  right: 10px;
+  left: auto;
+  transform: none;
+}
+
+.souscription .souscription-choice-card input[type="checkbox"]:checked + label::after {
+  top: 13px;
+  right: 17px;
+  left: auto;
+  transform: rotate(45deg);
+}
+
+.souscription .souscription-consent input[type="checkbox"]:checked + label::after {
+  top: 3px;
+  left: 7px;
+  transform: rotate(45deg);
+}
+
+.souscription .souscription-choice-icon {
+  width: 50px;
+  height: 50px;
+}
+
+.souscription .souscription-choice-card sup {
+  font-size: 0.6em;
+}
+
+/* calendar */
+.souscription .souscription-calendar {
+  max-width: 320px;
+  margin: 25px auto 0;
+}
+
+.souscription .souscription-calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.souscription .souscription-calendar-month {
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.souscription .souscription-calendar-nav {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.souscription .souscription-calendar-nav::before {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  border-top: 2px solid var(--text-color);
+  border-right: 2px solid var(--text-color);
+  transform: rotate(45deg);
+}
+
+.souscription .souscription-calendar-nav.prev::before {
+  transform: rotate(-135deg);
+}
+
+.souscription .souscription-calendar-nav:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.souscription .souscription-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+.souscription .souscription-calendar-dow {
+  padding: 5px 0;
+  color: var(--sous-muted);
+  font-size: var(--body-font-size-s);
+}
+
+.souscription .souscription-day {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.souscription .souscription-day:hover:not(:disabled) {
+  background: #e7eefc;
+}
+
+.souscription .souscription-day:disabled {
+  color: #c4ccd3;
+  cursor: default;
+}
+
+.souscription .souscription-day.is-selected {
+  background: var(--sous-blue);
+  color: var(--engie-white, #fff);
+}
+
+/* address suggestions */
+.souscription .souscription-suggestions {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 5;
+  margin: 2px 0 0;
+  padding: 5px 0;
+  border: 1px solid var(--sous-border);
+  border-radius: 5px;
+  background: var(--background-color);
+  box-shadow: 0 2px 15px rgb(0 0 0 / 16%);
+  list-style: none;
+}
+
+.souscription .souscription-suggestion,
+.souscription .souscription-suggestion-empty {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 15px;
+}
+
+.souscription .souscription-suggestion {
+  cursor: pointer;
+}
+
+.souscription .souscription-suggestion:hover,
+.souscription .souscription-suggestion.is-active {
+  background: #e7eefc;
+}
+
+/* ---------- steps 2..8 ---------- */
+.souscription .souscription-stepper {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 30px;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.souscription .souscription-stepper li {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 4px solid var(--sous-border);
+  color: var(--sous-muted);
+  font-size: var(--body-font-size-s);
+}
+
+.souscription .souscription-stepper li.is-done {
+  border-top-color: var(--sous-blue);
+}
+
+.souscription .souscription-stepper li.is-current {
+  border-top-color: var(--sous-blue);
+  color: var(--text-color);
+  font-weight: 700;
+}
+
+.souscription .souscription-stepper-index {
+  display: none;
+}
+
+.souscription .souscription-step-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.souscription .souscription-step-title {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.souscription .souscription-step-title:focus {
+  outline: none;
+}
+
+.souscription .souscription-step-subtitle {
+  margin-top: 10px;
+  color: var(--text-muted-color);
+}
+
+.souscription .souscription-step-main h3 {
+  margin-top: 25px;
+  font-size: 18px;
+}
+
+/* offers & options */
+.souscription .souscription-offers,
+.souscription .souscription-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin-top: 25px;
+}
+
+.souscription .souscription-offer,
+.souscription .souscription-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 30px 20px 20px;
+  border: 1px solid var(--sous-border);
+  border-radius: var(--sous-radius);
+  background: var(--background-color);
+}
+
+.souscription .souscription-offer.is-selected,
+.souscription .souscription-option.is-selected {
+  border-color: var(--sous-blue);
+  box-shadow: inset 0 0 0 1px var(--sous-blue);
+}
+
+.souscription .souscription-step-main .souscription-offer h3,
+.souscription .souscription-step-main .souscription-option h3 {
+  margin-top: 0;
+  font-size: 20px;
+}
+
+.souscription .souscription-offer .button,
+.souscription .souscription-option .button {
+  margin-top: auto;
+}
+
+.souscription .souscription-offer-desc {
+  color: var(--text-muted-color);
+}
+
+.souscription .souscription-offer-promo {
+  color: #e01b78;
+  font-weight: 700;
+}
+
+.souscription .souscription-offer-price strong {
+  font-size: 24px;
+}
+
+.souscription .souscription-offer-price span {
+  display: block;
+  color: var(--sous-muted);
+  font-size: var(--body-font-size-xs);
+}
+
+.souscription .souscription-badge {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  padding: 5px 10px;
+  border-radius: var(--sous-radius) 0;
+  background: #e01b78;
+  color: var(--engie-white, #fff);
+  font-size: var(--body-font-size-s);
+  font-weight: 700;
+}
+
+.souscription .souscription-badge-new {
+  background: #9261b7;
+}
+
+.souscription .souscription-reassurance {
+  margin-top: 40px;
+  padding: 30px 20px;
+  border-radius: var(--sous-radius);
+  background: #f6f8fd;
+}
+
+.souscription .souscription-reassurance h3 {
+  margin-top: 0;
+  text-align: center;
+}
+
+.souscription .souscription-reassurance ul {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin-top: 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.souscription .souscription-reassurance li {
+  display: flex;
+  gap: 15px;
+  align-items: flex-start;
+}
+
+.souscription .souscription-reassurance-icon {
+  flex: 0 0 auto;
+  width: 50px;
+  height: 50px;
+}
+
+.souscription .souscription-reassurance sup {
+  font-size: 0.6em;
+}
+
+/* recap */
+.souscription .souscription-recap {
+  align-self: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 20px;
+  border: 1px solid var(--sous-border);
+  border-radius: var(--sous-radius);
+  background: #f6f8f9;
+}
+
+.souscription .souscription-recap-title {
+  margin-bottom: 15px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.souscription .souscription-recap-row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--sous-border);
+}
+
+.souscription .souscription-recap-row dt {
+  color: var(--sous-muted);
+  font-size: var(--body-font-size-s);
+}
+
+.souscription .souscription-recap-row dd {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.souscription .souscription-recap-edit {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link-color);
+  font: inherit;
+  font-size: var(--body-font-size-s);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.souscription .souscription-recap-total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 15px;
+}
+
+/* payment days */
+.souscription .souscription-days {
+  flex-flow: row wrap;
+}
+
+.souscription .souscription-days legend {
+  width: 100%;
+  font-weight: 700;
+}
+
+/* confirmation timeline */
+.souscription .souscription-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 20px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.souscription .souscription-timeline li {
+  position: relative;
+  padding-left: 50px;
+  counter-increment: step;
+}
+
+.souscription .souscription-timeline li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--sous-blue);
+  color: var(--engie-white, #fff);
+  font-weight: 700;
+}
+
+.souscription .souscription-timeline h4 {
+  margin-bottom: 5px;
+  font-size: 18px;
+}
+
+@media (width >= 900px) {
+  .souscription .souscription-projet {
+    flex-direction: row;
+    gap: 40px;
+    align-items: flex-start;
+    min-height: 580px;
+  }
+
+  .souscription .souscription-card {
+    flex: 0 0 390px;
+    padding: 30px 30px 35px;
+  }
+
+  .souscription .souscription-aside {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .souscription .souscription-hook {
+    max-width: 450px;
+    font-size: 36px;
+  }
+
+  .souscription .souscription-illustration img {
+    margin-top: 0;
+  }
+
+  .souscription .souscription-layer {
+    max-width: 570px;
+    padding: 55px 50px 50px;
+  }
+
+  .souscription .souscription-layer-title {
+    font-size: 24px;
+  }
+
+  .souscription .souscription-step-layout {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .souscription .souscription-step-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .souscription .souscription-recap {
+    position: sticky;
+    top: 20px;
+    flex: 0 0 300px;
+  }
+
+  .souscription .souscription-offers {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+
+  .souscription .souscription-options {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .souscription .souscription-reassurance ul {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .souscription .souscription-reassurance li {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .souscription .souscription-stepper-index {
+    display: inline;
+  }
+}

@@ -188,6 +188,64 @@
           ]
         }
       ]
+    },
+    {
+      "name": "souscription",
+      "urls": [
+        "https://particuliers.engie.fr/souscription/souscription-tel4-contrat/projet.html"
+      ],
+      "representativeUrl": "https://particuliers.engie.fr/souscription/souscription-tel4-contrat/projet.html",
+      "description": "ENGIE subscription funnel (tel4): promo box, single-page subscription app (souscription block), legal mentions",
+      "urlPattern": "/souscription/souscription-tel4-contrat/*",
+      "blocks": [
+        {
+          "name": "souscription",
+          "instances": [
+            ".k-projet"
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "id": "rc1",
+          "name": "Promo",
+          "selector": [
+            "#siteContent > .k-promoBox",
+            ".k-promoBox"
+          ],
+          "style": "promo-banner",
+          "blocks": [],
+          "defaultContent": [
+            ".k-promoBox"
+          ]
+        },
+        {
+          "id": "rc2",
+          "name": "Funnel",
+          "selector": [
+            "#siteContent > .k-projet",
+            ".k-projet"
+          ],
+          "style": null,
+          "blocks": [
+            "souscription"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "rc3",
+          "name": "Legal mentions",
+          "selector": [
+            "#siteContent > .k-legalMention",
+            ".k-legalMention"
+          ],
+          "style": "legal",
+          "blocks": [],
+          "defaultContent": [
+            ".k-legalMention"
+          ]
+        }
+      ]
     }
   ]
 }

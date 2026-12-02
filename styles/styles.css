@@ -358,3 +358,62 @@ main > .section:last-child > .default-content-wrapper:has(> ol:last-child) > ol 
 main > .section:last-child > .default-content-wrapper:has(> ol:last-child) li {
   margin-top: 6px;
 }
+
+/* stylelint-disable no-descending-specificity */
+
+/* promo band (subscription funnel): pink badge + hook text */
+main .section.promo-banner {
+  margin: 0;
+  padding: 10px 0;
+  background-color: #fff6f6;
+}
+
+main .section.promo-banner > .default-content-wrapper {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  max-width: 1180px;
+}
+
+main .section.promo-banner p {
+  margin: 0;
+}
+
+main .section.promo-banner p:has(> strong:only-child) {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border-radius: 10px 0;
+  background-color: #e01b78;
+  color: var(--engie-white);
+  font-size: var(--body-font-size-s);
+}
+
+main .section.promo-banner strong {
+  color: #963563;
+}
+
+main .section.promo-banner p:has(> strong:only-child) strong {
+  color: inherit;
+}
+
+main .section.promo-banner sup {
+  font-size: 0.6em;
+}
+
+/* legal mentions (subscription funnel) */
+main .section.legal {
+  color: var(--text-muted-color);
+  font-size: var(--body-font-size-xs);
+}
+
+main .section.legal h2 {
+  margin-bottom: 10px;
+  font-size: var(--body-font-size-s);
+  text-align: left;
+  text-decoration: underline;
+}
+
+main .section.legal p,
+main .section.legal ul {
+  margin: 0 0 10px;
+}
