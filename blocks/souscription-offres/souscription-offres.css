@@ -1,0 +1,4 @@
+/* data table read by the souscription SPA; never shown as-is */
+.souscription-offres {
+  display: none;
+}

@@ -10,7 +10,6 @@ import {
   loadSections,
   loadCSS,
   buildBlock,
-  readBlockConfig,
   toCamelCase,
   toClassName,
 } from './aem.js';
@@ -151,16 +150,21 @@ function decorateButtons(main) {
  * @param {HTMLElement} main The main container element
  */
 function decorateSectionMetadata(main) {
+  // accents are dropped so French keys/values ("Étape | Coordonnées") give usable names
+  const plain = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   main.querySelectorAll(':scope > .section div.section-metadata').forEach((meta) => {
     const section = meta.closest('.section');
-    const config = readBlockConfig(meta);
-    Object.entries(config).forEach(([key, value]) => {
-      const values = [value].flat().join(',');
+    [...meta.children].forEach((row) => {
+      const [keyCell, valueCell] = row.children;
+      if (!keyCell || !valueCell) return;
+      const key = toClassName(plain(keyCell.textContent));
+      const values = plain(valueCell.textContent);
+      if (!key || !values) return;
       if (key === 'style') {
         values.split(',').map((v) => toClassName(v.trim())).filter(Boolean)
           .forEach((cls) => section.classList.add(cls));
       } else {
-        section.dataset[toCamelCase(key)] = values;
+        section.dataset[toCamelCase(key)] = toClassName(values);
       }
     });
     const wrapper = meta.parentElement;

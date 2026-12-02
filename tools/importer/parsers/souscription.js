@@ -1,8 +1,5 @@
 /* eslint-disable */
 /* global WebImporter */
-import {
-  STEPS, TEXTS, OFFERS, OPTIONS, SAMPLE_ADDRESSES, AUTHORING, LIST_GROUPS,
-} from '../../../blocks/souscription/souscription-config.js';
 
 /**
  * Parser for the souscription block (ENGIE subscription funnel, step 1 card).
@@ -13,8 +10,7 @@ import {
  *   Image      | illustration
  *   Parrainage | gift image + referral code label
  *   Bouton     | CTA label
- * followed by every later step's texts and lists (groups from souscription-config.js
- * AUTHORING / LIST_GROUPS), written with the funnel's default values so authors can edit them.
+ * The other steps are page sections (see transformers/engie-souscription.js).
  */
 function picture(document, img) {
   if (!img || !img.getAttribute('src')) return null;
@@ -59,34 +55,6 @@ export default function parse(element, { document }) {
 
   const cta = text('.k-projectBox__cta');
   if (cta) cells.push(['Bouton', cta]);
-
-  // later steps: one header row per group, then label | value rows (defaults from the config)
-  const get = (path) => path.split('.').reduce((o, k) => (o ? o[k] : undefined), TEXTS);
-  const htmlCell = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d; };
-  const energiesLabel = (list) => list.map((e) => (e === 'elec' ? 'électricité' : 'gaz')).join(', ');
-  AUTHORING.forEach(({ group, fields }) => {
-    cells.push([group]);
-    fields.forEach(([label, path]) => {
-      let value;
-      if (path.startsWith('steps.')) value = STEPS.find((st) => st.id === path.slice(6)).label;
-      else if (path === 'paiement.days') value = TEXTS.paiement.days.join(', ');
-      else value = get(path);
-      cells.push([label, htmlCell(String(value))]);
-    });
-  });
-  const lists = {
-    offres: OFFERS.map((o) => [o.name, energiesLabel(o.energies), o.badge || '', o.promo || '', o.desc, String(o.price)]),
-    options: OPTIONS.map((o) => [o.name, energiesLabel(o.energies), o.desc, String(o.price)]),
-    reassurance: TEXTS.offre.reassurance.map((r) => [htmlCell(r.html)]),
-    etapesEMDM: TEXTS.confirmation.steps.EMDM.map((st) => [st.title, st.desc]),
-    etapesCHF: TEXTS.confirmation.steps.CHF.map((st) => [st.title, st.desc]),
-    adresses: SAMPLE_ADDRESSES.map((a) => [a]),
-  };
-  Object.entries(LIST_GROUPS).forEach(([key, { group, columns }]) => {
-    cells.push([group]);
-    cells.push(columns);
-    lists[key].forEach((row) => cells.push(row));
-  });
 
   const block = WebImporter.Blocks.createBlock(document, { name: 'souscription', cells });
   element.replaceWith(block);

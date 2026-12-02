@@ -1,5 +1,6 @@
 /* eslint-disable */
 /* global WebImporter */
+import { STEP_SECTIONS } from '../data/souscription-content.js';
 
 /**
  * ENGIE subscription funnel (tel4) transformer — no-op on other pages.
@@ -65,10 +66,28 @@ export default function transform(hookName, element, payload) {
     }
   }
 
+  // one section per funnel step / panel (content shown by the SPA, one step at a time).
+  // Defaults: tools/importer/data/souscription-content.js
+  const steps = STEP_SECTIONS.map((step, i) => {
+    const div = document.createElement('div');
+    div.className = 'k-sous-step';
+    div.setAttribute('data-key', String(i));
+    div.innerHTML = step.html;
+    const placeholder = (cls) => { const el = document.createElement('div'); el.className = cls; div.append(el); };
+    if (step.offres) placeholder('k-sous-offres');
+    if (step.options) placeholder('k-sous-options');
+    if (step.after) div.insertAdjacentHTML('beforeend', step.after);
+    if (step.reassurance) placeholder('k-sous-reassurance');
+    const meta = { 'Étape': step.etape };
+    if (step.situation) meta.Situation = step.situation;
+    div.append(WebImporter.Blocks.createBlock(document, { name: 'Section Metadata', cells: meta }));
+    return div;
+  });
+
   // rebuild #siteContent with the authorable parts only
   const site = element.querySelector('#siteContent') || element.querySelector('main') || element;
   site.textContent = '';
-  [promoOut, projet, legalOut].filter(Boolean).forEach((el) => site.append(el));
+  [promoOut, projet, ...steps, legalOut].filter(Boolean).forEach((el) => site.append(el));
 
   // keep only the funnel content: drops the funnel header, chat/survey widgets,
   // consent layers and tracking pixels that live outside #siteContent

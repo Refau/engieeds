@@ -41,502 +41,6 @@ var CustomImportScript = (() => {
     default: () => import_souscription_default
   });
 
-  // blocks/souscription/souscription-config.js
-  var STEPS = [
-    { id: "projet", label: "Mon projet" },
-    { id: "offre", label: "Offre" },
-    { id: "options", label: "Options" },
-    { id: "coordonnees", label: "Coordonn\xE9es" },
-    { id: "releves", label: "Relev\xE9s" },
-    { id: "paiement", label: "Paiement" },
-    { id: "mandat", label: "Mandat" },
-    { id: "confirmation", label: "Confirmation" }
-  ];
-  var TEXTS = {
-    demoNotice: "Prototype de d\xE9monstration : aucune donn\xE9e n\u2019est transmise \xE0 ENGIE ni enregistr\xE9e. Offres et prix donn\xE9s \xE0 titre d\u2019exemple.",
-    back: "Retour",
-    validate: "Valider",
-    next: "Je continue",
-    skip: "Passer cette \xE9tape",
-    required: "Ce champ est obligatoire",
-    projet: {
-      questions: {
-        energies: "Vos \xE9nergies",
-        situation: "Votre situation",
-        date: "Date souhait\xE9e",
-        adresse: "Votre adresse"
-      },
-      energies: {
-        title: "S\xE9lectionnez vos \xE9nergies",
-        elec: "Electricit\xE9 verte<sup>(1)</sup>",
-        gaz: "Gaz naturel",
-        info: "Pour plus de simplicit\xE9, r\xE9unissez vos deux \xE9nergies sous un m\xEAme contrat.",
-        error: "Merci de s\xE9lectionner au moins une \xE9nergie",
-        answers: { elec: "Electricit\xE9", gaz: "Gaz", both: "Gaz et \xE9lectricit\xE9" }
-      },
-      client: {
-        title: "\xCAtes-vous d\xE9j\xE0 chez ENGIE ?",
-        yes: "Oui, je suis client",
-        no: "Pas encore",
-        yesInfo: "D\xE9j\xE0 client ? Connectez-vous \xE0 votre Espace Client pour retrouver vos informations et souscrire plus rapidement.",
-        yesLink: "Me connecter",
-        yesHref: "/souscription/connexion-contrat"
-      },
-      situation: {
-        title: "Que voulez-vous faire ?",
-        EMDM: "Emm\xE9nager avec ENGIE",
-        CHF: "Changer de fournisseur pour ENGIE",
-        error: "Merci de s\xE9lectionner votre situation"
-      },
-      date: {
-        title: "S\xE9lectionnez votre date de d\xE9but de contrat",
-        info: "En choisissant cette date de d\xE9but de contrat(s), je demande que l\u2019ex\xE9cution de mon contrat commence avant la fin du d\xE9lai de r\xE9tractation et suis inform\xE9(e) qu\u2019en cas de r\xE9tractation, je serais redevable envers le fournisseur ENGIE de la fourniture d\u2019\xE9nergie jusqu\u2019\xE0 la communication de ma d\xE9cision de r\xE9tractation.<br>Important : cette date d\xE9pend des d\xE9lais de prise en charge du distributeur d\u2019\xE9nergie (ENEDIS pour l\u2019\xE9lectricit\xE9, GRDF pour le gaz).",
-        prev: "Mois pr\xE9c\xE9dent",
-        next: "Mois suivant",
-        error: "Merci de s\xE9lectionner une date"
-      },
-      adresse: {
-        title: "Localisez votre nouveau logement",
-        titleCHF: "Localisez votre logement",
-        manual: "Saisir l\u2019adresse manuellement",
-        auto: "R\xE9cup\xE9rer l\u2019adresse \xE0 partir du PDL/PCE",
-        infoCHF: "<strong>Souscription plus rapide :</strong> Vous changez de fournisseur ? Le PDL (pour l\u2019\xE9lectricit\xE9) et le PCE (pour le gaz) sont compos\xE9s de 14 chiffres et se trouvent sur vos factures d\u2019\xE9nergie.",
-        infoEMDM: "Vous emm\xE9nagez ? Pour l\u2019\xE9lectricit\xE9, le PDL (PRM) est disponible sur votre compteur Linky, en appuyant sur la touche + de votre compteur.",
-        manualTitle: "Saisissez l\u2019adresse de votre nouveau logement",
-        addressLabel: "Votre nouvelle adresse",
-        addressPlaceholder: "Ex. 4 Rue du Cap, 22240 Pl\xE9venon",
-        noResult: "Aucun r\xE9sultat",
-        suggestionsHelp: "Suggestions d\u2019exemple (prototype)",
-        occupantLabel: "Nom de l\u2019ancien occupant (facultatif)",
-        occupantPlaceholder: "Ex. Martin",
-        pdlLabel: "Votre num\xE9ro PDL ou PCE (14 chiffres)",
-        pdlPlaceholder: "Ex. 12345678901234",
-        pdlError: "Le PDL/PCE est compos\xE9 de 14 chiffres",
-        addressError: "Merci de saisir une adresse compl\xE8te",
-        consent: "En cliquant sur le bouton \u201Cvalider\u201D, j\u2019autorise express\xE9ment ENGIE \xE0 demander, en mon nom et pour mon compte, au gestionnaire de r\xE9seau de distribution, et \xE0 recevoir de ce dernier, mes donn\xE9es de consommation ainsi que ma puissance souscrite et mon option tarifaire, afin de me proposer des offres \xE9lectricit\xE9 et/ou de gaz naturel adapt\xE9es \xE0 ces informations.",
-        submit: "Valider mes informations"
-      },
-      promo: {
-        placeholder: "Ex. CHE982314",
-        apply: "OK",
-        applyLabel: "Appliquer le code",
-        ok: "Code parrainage appliqu\xE9",
-        error: "Code invalide : 3 lettres majuscules suivies de 6 chiffres (ex. CHE982314)"
-      },
-      ctaError: "Merci de r\xE9pondre \xE0 toutes les questions"
-    },
-    offre: {
-      title: "Nos offres pour vous",
-      estimation: "Prenez quelques instants pour calculer d\xE8s maintenant votre budget mensuel en \xE9nergie \xE0 partir de vos habitudes de consommation. Votre demande de souscription sera trait\xE9e encore plus rapidement.",
-      choose: "Je choisis cette offre",
-      chosen: "Offre choisie",
-      priceNote: "Mensualit\xE9 estim\xE9e \u2014 exemple",
-      reassuranceTitle: "\xC0 retrouver dans toutes nos offres",
-      reassurance: [
-        { icon: "reassurance-resilier", html: "<strong>La libert\xE9 de r\xE9silier</strong> quand vous le voulez, sans engagement de dur\xE9e ni frais de r\xE9siliation" },
-        { icon: "reassurance-service-client", html: "<strong>Service client 7/7j par t\xE9l\xE9phone ou par chat <sup>(4)</sup>,</strong> c\u2019est la garantie d\u2019avoir un conseiller disponible pour r\xE9pondre \xE0 toutes vos questions quand vous le souhaitez" },
-        { icon: "reassurance-electricite-verte", html: "<strong>Des offres d\u2019\xE9lectricit\xE9 verte<sup>(1)</sup></strong> certifi\xE9es par des garanties d\u2019origine (hydraulique, \xE9olienne et solaire)" },
-        { icon: "reassurance-facture-en-ligne", html: "<strong>Le service Facture en Ligne</strong>. Votre facture est disponible dans votre <strong>Espace Client</strong>. Fini le papier !" }
-      ]
-    },
-    options: {
-      title: "Mes options (facultatif)",
-      subtitle: "Les options compatibles avec mon offre !",
-      reassurance: "Pour toutes nos offres, le prix des options/services sera int\xE9gr\xE9 dans vos mensualit\xE9s. R\xE9siliable \xE0 tout moment, ces services sont 100% sans engagement de dur\xE9e !",
-      add: "Ajouter",
-      added: "Ajout\xE9e"
-    },
-    coordonnees: {
-      title: "Mes coordonn\xE9es personnelles",
-      civility: "Civilit\xE9",
-      madame: "Madame",
-      monsieur: "Monsieur",
-      firstName: "Pr\xE9nom",
-      lastName: "Nom",
-      email: "Adresse e-mail",
-      phone: "Num\xE9ro de t\xE9l\xE9phone",
-      birthdate: "Date de naissance",
-      emailError: "Merci de saisir une adresse e-mail valide",
-      phoneError: "Merci de saisir un num\xE9ro de t\xE9l\xE9phone \xE0 10 chiffres",
-      rgpdEngie: "Je souhaite recevoir par voie \xE9lectronique des offres commerciales personnalis\xE9es des soci\xE9t\xE9s du Groupe ENGIE pour les solutions autour de l\u2019\xE9nergie, la mobilit\xE9 et l\u2019am\xE9lioration du confort et du quotidien dans mon logement et mon local professionnel.",
-      rgpdPartners: "J\u2019accepte de recevoir par voie \xE9lectronique de la part de la soci\xE9t\xE9 ENGIE des offres personnalis\xE9es de ses partenaires intervenant dans les domaines de l\u2019habitat, des services et solutions \xE9nerg\xE9tiques ainsi que de la mobilit\xE9 \xE9lectrique.",
-      documentsTitle: "Vos documents et factures",
-      felTitle: "Vos factures seront disponibles dans votre Espace Client",
-      felDesc: "Un e-mail vous pr\xE9vient du montant et de la date de pr\xE9l\xE8vement, le jour m\xEAme de l\u2019\xE9dition de votre facture.",
-      bloctel: "Vous pouvez vous inscrire gratuitement sur la liste d\u2019opposition au d\xE9marchage t\xE9l\xE9phonique, dans le cadre du dispositif Bloctel.",
-      parrainage: "J\u2019ai lu et j\u2019accepte le r\xE8glement de parrainage ENGIE."
-    },
-    releves: {
-      title: "Mes relev\xE9s de compteur du logement (facultatif)",
-      subtitle: "En renseignant maintenant vos relev\xE9s de compteur, vous \xE9vitez les \xE9ventuels frais de d\xE9placement d\u2019un technicien ENEDIS/GRDF et acc\xE9l\xE9rez la mise en place de votre souscription.",
-      explanation: "Ces donn\xE9es se trouvent sur votre compteur. Pour un emm\xE9nagement, saisir les relev\xE9s du nouveau logement.",
-      entryTitle: "Mes relev\xE9s de compteur",
-      elec: "Index \xE9lectricit\xE9 (kWh)",
-      gaz: "Index gaz (m\xB3)",
-      contact: "Un conseiller vous recontactera plus tard pour r\xE9cup\xE9rer vos relev\xE9s de compteur si n\xE9cessaire",
-      numberError: "Merci de saisir uniquement des chiffres"
-    },
-    paiement: {
-      title: "Mes coordonn\xE9es bancaires",
-      argumentTitle: "Le pr\xE9l\xE8vement mensuel : simple et automatique",
-      argument: "Chaque mois : vous r\xE9glez un montant identique, par pr\xE9l\xE8vement automatique, \xE0 la m\xEAme date pendant 11 mois. Le 12e mois : vous recevez votre facture annuelle. Si vous avez moins consomm\xE9 que pr\xE9vu, nous vous remboursons la diff\xE9rence. Sinon, vous r\xE9glez ce qui reste \xE0 payer.",
-      dayTitle: "Choisissez la date de vos pr\xE9l\xE8vements qui vous convient",
-      dayInfo: "Vous serez pr\xE9lev\xE9 \xE0 la m\xEAme date tous les mois",
-      dayError: "Merci de s\xE9lectionner une date de pr\xE9l\xE8vement avant de valider",
-      days: [5, 10, 15, 20, 25],
-      dayLabel: "Le {jour} du mois",
-      iban: "IBAN",
-      ibanDemo: "Prototype : la saisie des coordonn\xE9es bancaires est d\xE9sactiv\xE9e, aucun IBAN n\u2019est collect\xE9.",
-      ibanInfo: "Vos donn\xE9es sont s\xE9curis\xE9es. Votre IBAN nous permet de mettre en place le pr\xE9l\xE8vement automatique. Vous ne serez pas pr\xE9lev\xE9 avant l\u2019activation de votre contrat.",
-      mensualite: "Un conseiller vous appellera pour calculer pr\xE9cis\xE9ment votre mensualit\xE9 et finaliser votre souscription. Un peu plus tard, nous activerons votre contrat et d\xE9clencherons votre premier pr\xE9l\xE8vement."
-    },
-    mandat: {
-      title: "Mon mandat SEPA",
-      text: "J\u2019autorise ENGIE \xE0 pr\xE9lever mon compte en signant cette demande d\u2019autorisation de pr\xE9l\xE8vement que je transmets \xE0 ma banque.",
-      sign: "Je signe le mandat",
-      signed: "Votre mandat a bien \xE9t\xE9 sign\xE9 (simulation du prototype : aucun mandat n\u2019est cr\xE9\xE9).",
-      validateText: "Il ne vous reste plus qu\u2019\xE0 cliquer sur Valider pour nous confirmer votre demande de souscription",
-      signError: "Merci de signer le mandat avant de valider"
-    },
-    confirmation: {
-      title: "Merci de nous avoir fait confiance {prenom}",
-      subtitle: "Votre contrat commence le {date}",
-      mail: "Nous vous avons envoy\xE9 un r\xE9capitulatif par mail",
-      mailDemo: "(prototype : aucun e-mail n\u2019est envoy\xE9)",
-      infoTitle: "Important :",
-      info: "Si des informations sont n\xE9cessaires, vous serez contact\xE9(e) par t\xE9l\xE9phone par un conseiller ENGIE dans moins de 48 heures pour finaliser votre souscription. Merci de vous rendre disponible.",
-      stepsTitle: "Ma souscription est termin\xE9e ! Et maintenant ?",
-      steps: {
-        EMDM: [
-          { title: "Je signe mon contrat", desc: "Apr\xE8s votre souscription, vous recevrez votre contrat par email sous 24 heures. Si un technicien doit intervenir pour r\xE9tablir votre compteur, nous conviendrons ensemble du cr\xE9neau horaire de son passage." },
-          { title: "Je re\xE7ois ma facture de souscription", desc: "Votre facture de souscription est disponible 72 h apr\xE8s l\u2019activation de votre contrat dans votre Espace Client (10 jours si vous avez opt\xE9 pour la facture papier). La facture de souscription comprend au maximum 2 mois d\u2019abonnement (gaz et/ou \xE9lectricit\xE9) ainsi que les frais de mise en service." },
-          { title: "J\u2019active mon Espace Client et j\u2019agis avec ENGIE !", desc: "Connectez-vous d\xE8s maintenant \xE0 votre Espace Client pour acc\xE9der \xE0 vos services et conseils personnalis\xE9s : consulter et comprendre vos factures, suivi de consommation, ..." }
-        ],
-        CHF: [
-          { title: "Je signe mon contrat", desc: "Vous recevez votre contrat par e-mail (ou par courrier). Vous le validez par une signature \xE9lectronique simple et rapide. Important : il peut y avoir un d\xE9lai allant jusqu\u2019\xE0 30 jours entre le traitement de la demande et l\u2019activation de votre contrat." },
-          { title: "Je re\xE7ois ma facture de souscription", desc: "Vous recevez votre facture de souscription environ 10 jours apr\xE8s la date d\u2019effet. Celle-ci comprend uniquement le paiement en avance de 2 mois d\u2019abonnement maximum, pour chaque \xE9nergie souscrite. La r\xE9siliation de contrat chez votre ancien fournisseur est automatique, vous n\u2019avez rien \xE0 faire." },
-          { title: "J\u2019active mon Espace Client et j\u2019agis avec ENGIE !", desc: "Connectez-vous d\xE8s maintenant \xE0 votre Espace Client pour acc\xE9der \xE0 vos services et conseils personnalis\xE9s : consulter et comprendre vos factures, suivi de consommation, ..." }
-        ]
-      },
-      home: "Retour au site",
-      restart: "Recommencer la d\xE9monstration"
-    },
-    recap: {
-      title: "Ma souscription",
-      energies: "\xC9nergies",
-      situation: "Situation",
-      date: "D\xE9but du contrat",
-      adresse: "Adresse",
-      offre: "Offre",
-      options: "Options",
-      total: "Mensualit\xE9 estim\xE9e (exemple)",
-      none: "Aucune",
-      edit: "Modifier"
-    }
-  };
-  var OFFERS = [
-    {
-      id: "elec-ref",
-      energies: ["elec"],
-      name: "Elec R\xE9f\xE9rence 3 ans",
-      badge: "Promo",
-      promo: "100\u20AC TTC offerts",
-      desc: "Votre prix du kWh HTT fixe pendant 3 ans",
-      price: 79
-    },
-    {
-      id: "happy-we",
-      energies: ["elec"],
-      name: "Happy Week-end",
-      badge: "Nouveaut\xE9",
-      promo: "100\u20AC TTC offerts",
-      desc: "Votre prix du kWh HTT fixe 3 ans avec -30 % les week-ends et jours f\xE9ri\xE9s",
-      price: 74
-    },
-    {
-      id: "elec-car",
-      energies: ["elec"],
-      name: "Elec\u2019Car",
-      desc: "Rechargez votre v\xE9hicule avec -50% sur le prix du kWh la nuit",
-      price: 82
-    },
-    {
-      id: "gaz-ref",
-      energies: ["gaz"],
-      name: "Gaz R\xE9f\xE9rence 3 ans",
-      badge: "Promo",
-      promo: "100\u20AC TTC offerts",
-      desc: "Votre prix du kWh HTT fixe pendant 3 ans",
-      price: 96
-    },
-    {
-      id: "duo-ref",
-      energies: ["elec", "gaz"],
-      name: "Duo R\xE9f\xE9rence 3 ans",
-      badge: "Promo",
-      promo: "200\u20AC TTC offerts",
-      desc: "L\u2019\xE9lectricit\xE9 verte et le gaz naturel r\xE9unis dans un m\xEAme contrat, prix du kWh HTT fixe 3 ans",
-      price: 168
-    }
-  ];
-  var OPTIONS = [
-    {
-      id: "vert-plus",
-      energies: ["elec", "gaz"],
-      name: "Elec Vert + & Gaz Vert +",
-      desc: "Soutenez les producteurs d\u2019\xE9nergie verte en France",
-      price: 3
-    },
-    {
-      id: "assurance",
-      energies: ["elec", "gaz"],
-      name: "Assurance Facture",
-      desc: "Vos factures d\u2019\xE9nergie prises en charge en cas d\u2019impr\xE9vu",
-      price: 4.5
-    },
-    {
-      id: "depannage",
-      energies: ["elec", "gaz"],
-      name: "D\xE9pannage Express",
-      desc: "Un professionnel chez vous pour vos pannes d\u2019\xE9lectricit\xE9 ou de gaz",
-      price: 6
-    },
-    {
-      id: "ma-conso-plus",
-      energies: ["elec"],
-      name: "Ma conso+",
-      desc: "Un kit \xE0 installer facilement sur votre compteur Linky : vos consommations en temps r\xE9el",
-      price: 3.99
-    }
-  ];
-  var SAMPLE_ADDRESSES = [
-    "4 Rue du Cap, 22240 Pl\xE9venon",
-    "10 Rue de Rivoli, 75004 Paris",
-    "25 Avenue Jean Jaur\xE8s, 69007 Lyon",
-    "8 Quai des Chartrons, 33000 Bordeaux",
-    "3 Place du Capitole, 31000 Toulouse",
-    "12 Rue de la R\xE9publique, 13001 Marseille",
-    "6 Rue Nationale, 59000 Lille",
-    "18 Boulevard Victor Hugo, 44000 Nantes"
-  ];
-  var AUTHORING = [
-    {
-      group: "G\xE9n\xE9ral",
-      fields: [
-        ["Message prototype", "demoNotice"],
-        ["Bouton retour", "back"],
-        ["Bouton valider", "validate"],
-        ["Bouton continuer", "next"],
-        ["Bouton passer", "skip"],
-        ["Champ obligatoire", "required"],
-        ["\xC9tape Offre (barre de progression)", "steps.offre"],
-        ["\xC9tape Options (barre de progression)", "steps.options"],
-        ["\xC9tape Coordonn\xE9es (barre de progression)", "steps.coordonnees"],
-        ["\xC9tape Relev\xE9s (barre de progression)", "steps.releves"],
-        ["\xC9tape Paiement (barre de progression)", "steps.paiement"],
-        ["\xC9tape Mandat (barre de progression)", "steps.mandat"]
-      ]
-    },
-    {
-      group: "\xC9tape : Mon projet",
-      fields: [
-        ["Question \xE9nergies", "projet.questions.energies"],
-        ["Question situation", "projet.questions.situation"],
-        ["Question date", "projet.questions.date"],
-        ["Question adresse", "projet.questions.adresse"],
-        ["Message si incomplet", "projet.ctaError"],
-        ["Code parrainage : exemple", "projet.promo.placeholder"],
-        ["Code parrainage : bouton", "projet.promo.apply"],
-        ["Code parrainage : accept\xE9", "projet.promo.ok"],
-        ["Code parrainage : erreur", "projet.promo.error"]
-      ]
-    },
-    {
-      group: "Panneau : \xC9nergies",
-      fields: [
-        ["Titre", "projet.energies.title"],
-        ["\xC9lectricit\xE9", "projet.energies.elec"],
-        ["Gaz", "projet.energies.gaz"],
-        ["Information", "projet.energies.info"],
-        ["Erreur", "projet.energies.error"],
-        ["R\xE9ponse \xE9lectricit\xE9", "projet.energies.answers.elec"],
-        ["R\xE9ponse gaz", "projet.energies.answers.gaz"],
-        ["R\xE9ponse \xE9lectricit\xE9 et gaz", "projet.energies.answers.both"]
-      ]
-    },
-    {
-      group: "Panneau : Client et situation",
-      fields: [
-        ["Titre client", "projet.client.title"],
-        ["R\xE9ponse oui", "projet.client.yes"],
-        ["R\xE9ponse non", "projet.client.no"],
-        ["Information d\xE9j\xE0 client", "projet.client.yesInfo"],
-        ["Bouton connexion", "projet.client.yesLink"],
-        ["Lien connexion", "projet.client.yesHref"],
-        ["Titre situation", "projet.situation.title"],
-        ["Emm\xE9nagement", "projet.situation.EMDM"],
-        ["Changement de fournisseur", "projet.situation.CHF"],
-        ["Erreur", "projet.situation.error"]
-      ]
-    },
-    {
-      group: "Panneau : Date",
-      fields: [
-        ["Titre", "projet.date.title"],
-        ["Information", "projet.date.info"],
-        ["Mois pr\xE9c\xE9dent", "projet.date.prev"],
-        ["Mois suivant", "projet.date.next"],
-        ["Erreur", "projet.date.error"]
-      ]
-    },
-    {
-      group: "Panneau : Adresse",
-      fields: [
-        ["Titre emm\xE9nagement", "projet.adresse.title"],
-        ["Titre changement de fournisseur", "projet.adresse.titleCHF"],
-        ["Choix saisie manuelle", "projet.adresse.manual"],
-        ["Choix PDL/PCE", "projet.adresse.auto"],
-        ["Information emm\xE9nagement", "projet.adresse.infoEMDM"],
-        ["Information changement de fournisseur", "projet.adresse.infoCHF"],
-        ["Titre saisie", "projet.adresse.manualTitle"],
-        ["Libell\xE9 adresse", "projet.adresse.addressLabel"],
-        ["Exemple adresse", "projet.adresse.addressPlaceholder"],
-        ["Aucun r\xE9sultat", "projet.adresse.noResult"],
-        ["Libell\xE9 suggestions", "projet.adresse.suggestionsHelp"],
-        ["Libell\xE9 ancien occupant", "projet.adresse.occupantLabel"],
-        ["Exemple ancien occupant", "projet.adresse.occupantPlaceholder"],
-        ["Libell\xE9 PDL/PCE", "projet.adresse.pdlLabel"],
-        ["Exemple PDL/PCE", "projet.adresse.pdlPlaceholder"],
-        ["Erreur PDL/PCE", "projet.adresse.pdlError"],
-        ["Erreur adresse", "projet.adresse.addressError"],
-        ["Consentement", "projet.adresse.consent"],
-        ["Bouton", "projet.adresse.submit"]
-      ]
-    },
-    {
-      group: "\xC9tape : Offre",
-      fields: [
-        ["Titre", "offre.title"],
-        ["Information", "offre.estimation"],
-        ["Bouton choisir", "offre.choose"],
-        ["Bouton choisi", "offre.chosen"],
-        ["Mention prix", "offre.priceNote"],
-        ["Titre r\xE9assurance", "offre.reassuranceTitle"]
-      ]
-    },
-    {
-      group: "\xC9tape : Options",
-      fields: [
-        ["Titre", "options.title"],
-        ["Sous-titre", "options.subtitle"],
-        ["Information", "options.reassurance"],
-        ["Bouton ajouter", "options.add"],
-        ["Bouton ajout\xE9e", "options.added"]
-      ]
-    },
-    {
-      group: "\xC9tape : Coordonn\xE9es",
-      fields: [
-        ["Titre", "coordonnees.title"],
-        ["Civilit\xE9", "coordonnees.civility"],
-        ["Madame", "coordonnees.madame"],
-        ["Monsieur", "coordonnees.monsieur"],
-        ["Pr\xE9nom", "coordonnees.firstName"],
-        ["Nom", "coordonnees.lastName"],
-        ["E-mail", "coordonnees.email"],
-        ["T\xE9l\xE9phone", "coordonnees.phone"],
-        ["Date de naissance", "coordonnees.birthdate"],
-        ["Erreur e-mail", "coordonnees.emailError"],
-        ["Erreur t\xE9l\xE9phone", "coordonnees.phoneError"],
-        ["Consentement ENGIE", "coordonnees.rgpdEngie"],
-        ["Consentement partenaires", "coordonnees.rgpdPartners"],
-        ["Titre documents", "coordonnees.documentsTitle"],
-        ["Titre facture en ligne", "coordonnees.felTitle"],
-        ["Texte facture en ligne", "coordonnees.felDesc"],
-        ["Mention Bloctel", "coordonnees.bloctel"],
-        ["Consentement parrainage", "coordonnees.parrainage"]
-      ]
-    },
-    {
-      group: "\xC9tape : Relev\xE9s",
-      fields: [
-        ["Titre", "releves.title"],
-        ["Sous-titre", "releves.subtitle"],
-        ["Titre saisie", "releves.entryTitle"],
-        ["Explication", "releves.explanation"],
-        ["Index \xE9lectricit\xE9", "releves.elec"],
-        ["Index gaz", "releves.gaz"],
-        ["Information conseiller", "releves.contact"],
-        ["Erreur", "releves.numberError"]
-      ]
-    },
-    {
-      group: "\xC9tape : Paiement",
-      fields: [
-        ["Titre", "paiement.title"],
-        ["Titre mensualisation", "paiement.argumentTitle"],
-        ["Texte mensualisation", "paiement.argument"],
-        ["Titre date de pr\xE9l\xE8vement", "paiement.dayTitle"],
-        ["Jours de pr\xE9l\xE8vement", "paiement.days"],
-        ["Libell\xE9 jour", "paiement.dayLabel"],
-        ["Information date", "paiement.dayInfo"],
-        ["Erreur date", "paiement.dayError"],
-        ["Libell\xE9 IBAN", "paiement.iban"],
-        ["Mention prototype IBAN", "paiement.ibanDemo"],
-        ["Information IBAN", "paiement.ibanInfo"],
-        ["Information mensualit\xE9", "paiement.mensualite"]
-      ]
-    },
-    {
-      group: "\xC9tape : Mandat",
-      fields: [
-        ["Titre", "mandat.title"],
-        ["Texte", "mandat.text"],
-        ["Bouton signer", "mandat.sign"],
-        ["Mandat sign\xE9", "mandat.signed"],
-        ["Texte validation", "mandat.validateText"],
-        ["Erreur", "mandat.signError"]
-      ]
-    },
-    {
-      group: "\xC9tape : Confirmation",
-      fields: [
-        ["Titre", "confirmation.title"],
-        ["Sous-titre", "confirmation.subtitle"],
-        ["E-mail envoy\xE9", "confirmation.mail"],
-        ["Mention prototype e-mail", "confirmation.mailDemo"],
-        ["Titre information", "confirmation.infoTitle"],
-        ["Information", "confirmation.info"],
-        ["Titre \xE9tapes", "confirmation.stepsTitle"],
-        ["Bouton retour au site", "confirmation.home"],
-        ["Bouton recommencer", "confirmation.restart"]
-      ]
-    },
-    {
-      group: "R\xE9capitulatif",
-      fields: [
-        ["Titre", "recap.title"],
-        ["\xC9nergies", "recap.energies"],
-        ["Situation", "recap.situation"],
-        ["D\xE9but du contrat", "recap.date"],
-        ["Adresse", "recap.adresse"],
-        ["Offre", "recap.offre"],
-        ["Options", "recap.options"],
-        ["Total", "recap.total"],
-        ["Aucune option", "recap.none"],
-        ["Modifier", "recap.edit"]
-      ]
-    }
-  ];
-  var LIST_GROUPS = {
-    offres: { group: "Liste : Offres", columns: ["Nom", "\xC9nergies (\xE9lectricit\xE9, gaz)", "Badge", "Avantage", "Description", "Prix mensuel (\u20AC)"] },
-    options: { group: "Liste : Options", columns: ["Nom", "\xC9nergies (\xE9lectricit\xE9, gaz)", "Description", "Prix mensuel (\u20AC)"] },
-    reassurance: { group: "Liste : R\xE9assurance (\xE9tape Offre)", columns: ["Texte"] },
-    etapesEMDM: { group: "Liste : Et maintenant ? (emm\xE9nagement)", columns: ["Titre", "Description"] },
-    etapesCHF: { group: "Liste : Et maintenant ? (changement de fournisseur)", columns: ["Titre", "Description"] },
-    adresses: { group: "Liste : Adresses d\u2019exemple", columns: ["Adresse"] }
-  };
-
   // tools/importer/parsers/souscription.js
   function picture(document, img) {
     if (!img || !img.getAttribute("src")) return null;
@@ -575,38 +79,132 @@ var CustomImportScript = (() => {
     }
     const cta = text(".k-projectBox__cta");
     if (cta) cells.push(["Bouton", cta]);
-    const get = (path) => path.split(".").reduce((o, k) => o ? o[k] : void 0, TEXTS);
-    const htmlCell = (html) => {
-      const d = document.createElement("div");
-      d.innerHTML = html;
-      return d;
-    };
-    const energiesLabel = (list) => list.map((e) => e === "elec" ? "\xE9lectricit\xE9" : "gaz").join(", ");
-    AUTHORING.forEach(({ group, fields }) => {
-      cells.push([group]);
-      fields.forEach(([label, path]) => {
-        let value;
-        if (path.startsWith("steps.")) value = STEPS.find((st) => st.id === path.slice(6)).label;
-        else if (path === "paiement.days") value = TEXTS.paiement.days.join(", ");
-        else value = get(path);
-        cells.push([label, htmlCell(String(value))]);
-      });
-    });
-    const lists = {
-      offres: OFFERS.map((o) => [o.name, energiesLabel(o.energies), o.badge || "", o.promo || "", o.desc, String(o.price)]),
-      options: OPTIONS.map((o) => [o.name, energiesLabel(o.energies), o.desc, String(o.price)]),
-      reassurance: TEXTS.offre.reassurance.map((r) => [htmlCell(r.html)]),
-      etapesEMDM: TEXTS.confirmation.steps.EMDM.map((st) => [st.title, st.desc]),
-      etapesCHF: TEXTS.confirmation.steps.CHF.map((st) => [st.title, st.desc]),
-      adresses: SAMPLE_ADDRESSES.map((a) => [a])
-    };
-    Object.entries(LIST_GROUPS).forEach(([key, { group, columns }]) => {
-      cells.push([group]);
-      cells.push(columns);
-      lists[key].forEach((row) => cells.push(row));
-    });
     const block = WebImporter.Blocks.createBlock(document, { name: "souscription", cells });
     element.replaceWith(block);
+  }
+
+  // tools/importer/data/souscription-content.js
+  var STEP_SECTIONS = [
+    {
+      etape: "\xC9nergies",
+      html: "<h2>S\xE9lectionnez vos \xE9nergies</h2><p>Pour plus de simplicit\xE9, r\xE9unissez vos deux \xE9nergies sous un m\xEAme contrat.</p>"
+    },
+    {
+      etape: "Client",
+      html: "<h2>\xCAtes-vous d\xE9j\xE0 chez ENGIE ?</h2>"
+    },
+    {
+      etape: "Date",
+      html: "<h2>S\xE9lectionnez votre date de d\xE9but de contrat</h2><p>[formulaire]</p><p>En choisissant cette date de d\xE9but de contrat(s), je demande que l\u2019ex\xE9cution de mon contrat commence avant la fin du d\xE9lai de r\xE9tractation et suis inform\xE9(e) qu\u2019en cas de r\xE9tractation, je serais redevable envers le fournisseur ENGIE de la fourniture d\u2019\xE9nergie jusqu\u2019\xE0 la communication de ma d\xE9cision de r\xE9tractation.</p><p><strong>Important :</strong> cette date d\xE9pend des d\xE9lais de prise en charge du distributeur d\u2019\xE9nergie (ENEDIS pour l\u2019\xE9lectricit\xE9, GRDF pour le gaz).</p>"
+    },
+    {
+      etape: "Adresse",
+      situation: "Emm\xE9nagement",
+      html: "<h2>Localisez votre nouveau logement</h2><p>Vous emm\xE9nagez ? Pour l\u2019\xE9lectricit\xE9, le PDL (PRM) est disponible sur votre compteur Linky, en appuyant sur la touche + de votre compteur.</p><p>[formulaire]</p><p>En cliquant sur le bouton \u201Cvalider\u201D, j\u2019autorise express\xE9ment ENGIE \xE0 demander, en mon nom et pour mon compte, au gestionnaire de r\xE9seau de distribution, et \xE0 recevoir de ce dernier, mes donn\xE9es de consommation ainsi que ma puissance souscrite et mon option tarifaire, afin de me proposer des offres \xE9lectricit\xE9 et/ou de gaz naturel adapt\xE9es \xE0 ces informations.</p>"
+    },
+    {
+      etape: "Adresse",
+      situation: "Changement de fournisseur",
+      html: "<h2>Localisez votre logement</h2><p><strong>Souscription plus rapide :</strong> Vous changez de fournisseur ? Le PDL (pour l\u2019\xE9lectricit\xE9) et le PCE (pour le gaz) sont compos\xE9s de 14 chiffres et se trouvent sur vos factures d\u2019\xE9nergie.</p><p>[formulaire]</p><p>En cliquant sur le bouton \u201Cvalider\u201D, j\u2019autorise express\xE9ment ENGIE \xE0 demander, en mon nom et pour mon compte, au gestionnaire de r\xE9seau de distribution, et \xE0 recevoir de ce dernier, mes donn\xE9es de consommation ainsi que ma puissance souscrite et mon option tarifaire, afin de me proposer des offres \xE9lectricit\xE9 et/ou de gaz naturel adapt\xE9es \xE0 ces informations.</p>"
+    },
+    {
+      etape: "Offre",
+      html: "<h2>Nos offres pour vous</h2><p>Prenez quelques instants pour calculer d\xE8s maintenant votre budget mensuel en \xE9nergie \xE0 partir de vos habitudes de consommation. Votre demande de souscription sera trait\xE9e encore plus rapidement.</p>",
+      offres: true,
+      after: "<h3>\xC0 retrouver dans toutes nos offres</h3>",
+      reassurance: true
+    },
+    {
+      etape: "Options",
+      html: "<h2>Mes options (facultatif)</h2><p>Les options compatibles avec mon offre !</p>",
+      options: true,
+      after: "<p>Pour toutes nos offres, le prix des options/services sera int\xE9gr\xE9 dans vos mensualit\xE9s. R\xE9siliable \xE0 tout moment, ces services sont 100% sans engagement de dur\xE9e !</p>"
+    },
+    {
+      etape: "Coordonn\xE9es",
+      html: "<h2>Mes coordonn\xE9es personnelles</h2><p>[formulaire]</p><h3>Vos documents et factures</h3><p><strong>Vos factures seront disponibles dans votre Espace Client</strong></p><p>Un e-mail vous pr\xE9vient du montant et de la date de pr\xE9l\xE8vement, le jour m\xEAme de l\u2019\xE9dition de votre facture.</p><p>Vous pouvez vous inscrire gratuitement sur la liste d\u2019opposition au d\xE9marchage t\xE9l\xE9phonique, dans le cadre du dispositif Bloctel.</p>"
+    },
+    {
+      etape: "Relev\xE9s",
+      html: "<h2>Mes relev\xE9s de compteur du logement (facultatif)</h2><p>En renseignant maintenant vos relev\xE9s de compteur, vous \xE9vitez les \xE9ventuels frais de d\xE9placement d\u2019un technicien ENEDIS/GRDF et acc\xE9l\xE9rez la mise en place de votre souscription.</p><h3>Mes relev\xE9s de compteur</h3><p>Ces donn\xE9es se trouvent sur votre compteur. Pour un emm\xE9nagement, saisir les relev\xE9s du nouveau logement.</p><p>[formulaire]</p><p>Un conseiller vous recontactera plus tard pour r\xE9cup\xE9rer vos relev\xE9s de compteur si n\xE9cessaire.</p>"
+    },
+    {
+      etape: "Paiement",
+      html: "<h2>Mes coordonn\xE9es bancaires</h2><p><strong>Le pr\xE9l\xE8vement mensuel : simple et automatique</strong></p><p>Chaque mois : vous r\xE9glez un montant identique, par pr\xE9l\xE8vement automatique, \xE0 la m\xEAme date pendant 11 mois. Le 12e mois : vous recevez votre facture annuelle. Si vous avez moins consomm\xE9 que pr\xE9vu, nous vous remboursons la diff\xE9rence. Sinon, vous r\xE9glez ce qui reste \xE0 payer.</p><p>[formulaire]</p><p>Vos donn\xE9es sont s\xE9curis\xE9es. Votre IBAN nous permet de mettre en place le pr\xE9l\xE8vement automatique. Vous ne serez pas pr\xE9lev\xE9 avant l\u2019activation de votre contrat.</p><p>Un conseiller vous appellera pour calculer pr\xE9cis\xE9ment votre mensualit\xE9 et finaliser votre souscription. Un peu plus tard, nous activerons votre contrat et d\xE9clencherons votre premier pr\xE9l\xE8vement.</p>"
+    },
+    {
+      etape: "Mandat",
+      html: "<h2>Mon mandat SEPA</h2><p>J\u2019autorise ENGIE \xE0 pr\xE9lever mon compte en signant cette demande d\u2019autorisation de pr\xE9l\xE8vement que je transmets \xE0 ma banque.</p><p>[formulaire]</p>"
+    },
+    {
+      etape: "Confirmation",
+      situation: "Emm\xE9nagement",
+      html: '<h2>Merci de nous avoir fait confiance {prenom}</h2><p>Votre contrat commence le {date}</p><p>Nous vous avons envoy\xE9 un r\xE9capitulatif par mail.</p><p><strong>Important :</strong> si des informations sont n\xE9cessaires, vous serez contact\xE9(e) par t\xE9l\xE9phone par un conseiller ENGIE dans moins de 48 heures pour finaliser votre souscription. Merci de vous rendre disponible.</p><h3>Ma souscription est termin\xE9e ! Et maintenant ?</h3><ol><li><strong>Je signe mon contrat</strong><br>Apr\xE8s votre souscription, vous recevrez votre contrat par email sous 24 heures. Si un technicien doit intervenir pour r\xE9tablir votre compteur, nous conviendrons ensemble du cr\xE9neau horaire de son passage.</li><li><strong>Je re\xE7ois ma facture de souscription</strong><br>Votre facture de souscription est disponible 72 h apr\xE8s l\u2019activation de votre contrat dans votre Espace Client (10 jours si vous avez opt\xE9 pour la facture papier). La facture de souscription comprend au maximum 2 mois d\u2019abonnement (gaz et/ou \xE9lectricit\xE9) ainsi que les frais de mise en service.</li><li><strong>J\u2019active mon Espace Client et j\u2019agis avec ENGIE !</strong><br>Connectez-vous d\xE8s maintenant \xE0 votre Espace Client pour acc\xE9der \xE0 vos services et conseils personnalis\xE9s : consulter et comprendre vos factures, suivi de consommation, ...</li></ol><p><strong><a href="/">Retour au site</a></strong></p>'
+    },
+    {
+      etape: "Confirmation",
+      situation: "Changement de fournisseur",
+      html: '<h2>Merci de nous avoir fait confiance {prenom}</h2><p>Votre contrat commence le {date}</p><p>Nous vous avons envoy\xE9 un r\xE9capitulatif par mail.</p><p><strong>Important :</strong> si des informations sont n\xE9cessaires, vous serez contact\xE9(e) par t\xE9l\xE9phone par un conseiller ENGIE dans moins de 48 heures pour finaliser votre souscription. Merci de vous rendre disponible.</p><h3>Ma souscription est termin\xE9e ! Et maintenant ?</h3><ol><li><strong>Je signe mon contrat</strong><br>Vous recevez votre contrat par e-mail (ou par courrier). Vous le validez par une signature \xE9lectronique simple et rapide. Important : il peut y avoir un d\xE9lai allant jusqu\u2019\xE0 30 jours entre le traitement de la demande et l\u2019activation de votre contrat.</li><li><strong>Je re\xE7ois ma facture de souscription</strong><br>Vous recevez votre facture de souscription environ 10 jours apr\xE8s la date d\u2019effet. Celle-ci comprend uniquement le paiement en avance de 2 mois d\u2019abonnement maximum, pour chaque \xE9nergie souscrite. La r\xE9siliation de contrat chez votre ancien fournisseur est automatique, vous n\u2019avez rien \xE0 faire.</li><li><strong>J\u2019active mon Espace Client et j\u2019agis avec ENGIE !</strong><br>Connectez-vous d\xE8s maintenant \xE0 votre Espace Client pour acc\xE9der \xE0 vos services et conseils personnalis\xE9s : consulter et comprendre vos factures, suivi de consommation, ...</li></ol><p><strong><a href="/">Retour au site</a></strong></p>'
+    }
+  ];
+  var OFFERS = [
+    ["Elec R\xE9f\xE9rence 3 ans", "\xE9lectricit\xE9", "79", "Promo", "<p>Votre prix du kWh HTT fixe pendant 3 ans</p><p><strong>100\u20AC TTC offerts</strong></p>"],
+    ["Happy Week-end", "\xE9lectricit\xE9", "74", "Nouveaut\xE9", "<p>Votre prix du kWh HTT fixe 3 ans avec -30 % les week-ends et jours f\xE9ri\xE9s</p><p><strong>100\u20AC TTC offerts</strong></p>"],
+    ["Elec\u2019Car", "\xE9lectricit\xE9", "82", "", "<p>Rechargez votre v\xE9hicule avec -50% sur le prix du kWh la nuit</p>"],
+    ["Gaz R\xE9f\xE9rence 3 ans", "gaz", "96", "Promo", "<p>Votre prix du kWh HTT fixe pendant 3 ans</p><p><strong>100\u20AC TTC offerts</strong></p>"],
+    ["Duo R\xE9f\xE9rence 3 ans", "\xE9lectricit\xE9, gaz", "168", "Promo", "<p>L\u2019\xE9lectricit\xE9 verte et le gaz naturel r\xE9unis dans un m\xEAme contrat, prix du kWh HTT fixe 3 ans</p><p><strong>200\u20AC TTC offerts</strong></p>"]
+  ];
+  var OPTIONS = [
+    ["Elec Vert + & Gaz Vert +", "\xE9lectricit\xE9, gaz", "3", "<p>Soutenez les producteurs d\u2019\xE9nergie verte en France</p>"],
+    ["Assurance Facture", "\xE9lectricit\xE9, gaz", "4,50", "<p>Vos factures d\u2019\xE9nergie prises en charge en cas d\u2019impr\xE9vu</p>"],
+    ["D\xE9pannage Express", "\xE9lectricit\xE9, gaz", "6", "<p>Un professionnel chez vous pour vos pannes d\u2019\xE9lectricit\xE9 ou de gaz</p>"],
+    ["Ma conso+", "\xE9lectricit\xE9", "3,99", "<p>Un kit \xE0 installer facilement sur votre compteur Linky : vos consommations en temps r\xE9el</p>"]
+  ];
+  var TELV4 = "https://particuliers.engie.fr/content/dam/images/bf/TELV4/";
+  var REASSURANCE = [
+    [`${TELV4}resilier-demenagement.svg`, "<p><strong>La libert\xE9 de r\xE9silier</strong> quand vous le voulez, sans engagement de dur\xE9e ni frais de r\xE9siliation</p>"],
+    [`${TELV4}service-client.svg`, "<p><strong>Service client 7/7j par t\xE9l\xE9phone ou par chat<sup>(4)</sup>,</strong> c\u2019est la garantie d\u2019avoir un conseiller disponible pour r\xE9pondre \xE0 toutes vos questions quand vous le souhaitez</p>"],
+    [`${TELV4}electricite-verte.svg`, "<p><strong>Des offres d\u2019\xE9lectricit\xE9 verte<sup>(1)</sup></strong> certifi\xE9es par des garanties d\u2019origine (hydraulique, \xE9olienne et solaire)</p>"],
+    [`${TELV4}facture-en-ligne.svg`, "<p><strong>Le service Facture en Ligne</strong>. Votre facture est disponible dans votre <strong>Espace Client</strong>. Fini le papier !</p>"]
+  ];
+
+  // tools/importer/parsers/souscription-offres.js
+  function parse2(element, { document }) {
+    const html = (v) => {
+      const d = document.createElement("div");
+      d.innerHTML = v;
+      return d;
+    };
+    const cells = [["Nom", "\xC9nergies", "Prix (\u20AC/mois)", "Badge", "Description"]];
+    OFFERS.forEach(([name, energies, price, badge, desc]) => cells.push([name, energies, price, badge, html(desc)]));
+    element.replaceWith(WebImporter.Blocks.createBlock(document, { name: "Souscription Offres", cells }));
+  }
+
+  // tools/importer/parsers/souscription-options.js
+  function parse3(element, { document }) {
+    const html = (v) => {
+      const d = document.createElement("div");
+      d.innerHTML = v;
+      return d;
+    };
+    const cells = [["Nom", "\xC9nergies", "Prix (\u20AC/mois)", "Description"]];
+    OPTIONS.forEach(([name, energies, price, desc]) => cells.push([name, energies, price, html(desc)]));
+    element.replaceWith(WebImporter.Blocks.createBlock(document, { name: "Souscription Options", cells }));
+  }
+
+  // tools/importer/parsers/souscription-reassurance.js
+  function parse4(element, { document }) {
+    const cells = REASSURANCE.map(([src, text]) => {
+      const pic = document.createElement("picture");
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = "";
+      pic.append(img);
+      const cell = document.createElement("div");
+      cell.innerHTML = text;
+      return [pic, cell];
+    });
+    element.replaceWith(WebImporter.Blocks.createBlock(document, { name: "cards-icon", cells }));
   }
 
   // tools/importer/transformers/engie-cleanup.js
@@ -730,9 +328,28 @@ var CustomImportScript = (() => {
         });
       }
     }
+    const steps = STEP_SECTIONS.map((step, i) => {
+      const div = document.createElement("div");
+      div.className = "k-sous-step";
+      div.setAttribute("data-key", String(i));
+      div.innerHTML = step.html;
+      const placeholder = (cls) => {
+        const el = document.createElement("div");
+        el.className = cls;
+        div.append(el);
+      };
+      if (step.offres) placeholder("k-sous-offres");
+      if (step.options) placeholder("k-sous-options");
+      if (step.after) div.insertAdjacentHTML("beforeend", step.after);
+      if (step.reassurance) placeholder("k-sous-reassurance");
+      const meta = { "\xC9tape": step.etape };
+      if (step.situation) meta.Situation = step.situation;
+      div.append(WebImporter.Blocks.createBlock(document, { name: "Section Metadata", cells: meta }));
+      return div;
+    });
     const site = element.querySelector("#siteContent") || element.querySelector("main") || element;
     site.textContent = "";
-    [promoOut, projet, legalOut].filter(Boolean).forEach((el) => site.append(el));
+    [promoOut, projet, ...steps, legalOut].filter(Boolean).forEach((el) => site.append(el));
     if (site !== element) element.replaceChildren(site);
     site.querySelectorAll('img[src*="bat.bing.com"], img[width="1"], img[height="1"]').forEach((img) => (img.closest("p") || img).remove());
   }
@@ -797,13 +414,31 @@ var CustomImportScript = (() => {
       "https://particuliers.engie.fr/souscription/souscription-tel4-contrat/projet.html"
     ],
     "representativeUrl": "https://particuliers.engie.fr/souscription/souscription-tel4-contrat/projet.html",
-    "description": "ENGIE subscription funnel (tel4): promo box, single-page subscription app (souscription block), legal mentions",
+    "description": "ENGIE subscription funnel (tel4) as a single-page app: promo box, souscription block (step 1), one section per step/panel, legal mentions",
     "urlPattern": "/souscription/souscription-tel4-contrat/*",
     "blocks": [
       {
         "name": "souscription",
         "instances": [
           ".k-projet"
+        ]
+      },
+      {
+        "name": "souscription-offres",
+        "instances": [
+          ".k-sous-offres"
+        ]
+      },
+      {
+        "name": "souscription-options",
+        "instances": [
+          ".k-sous-options"
+        ]
+      },
+      {
+        "name": "souscription-reassurance",
+        "instances": [
+          ".k-sous-reassurance"
         ]
       }
     ],
@@ -835,6 +470,162 @@ var CustomImportScript = (() => {
         "defaultContent": []
       },
       {
+        "id": "rc-step-0",
+        "name": "Funnel step 0",
+        "selector": [
+          '#siteContent > .k-sous-step[data-key="0"]'
+        ],
+        "style": null,
+        "blocks": [],
+        "defaultContent": [
+          '.k-sous-step[data-key="0"]'
+        ]
+      },
+      {
+        "id": "rc-step-1",
+        "name": "Funnel step 1",
+        "selector": [
+          '#siteContent > .k-sous-step[data-key="1"]'
+        ],
+        "style": null,
+        "blocks": [],
+        "defaultContent": [
+          '.k-sous-step[data-key="1"]'
+        ]
+      },
+      {
+        "id": "rc-step-2",
+        "name": "Funnel step 2",
+        "selector": [
+          '#siteContent > .k-sous-step[data-key="2"]'
+        ],
+        "style": null,
+        "blocks": [],
+        "defaultContent": [
+          '.k-sous-step[data-key="2"]'
+        ]
+      },
+      {
+        "id": "rc-step-3",
+        "name": "Funnel step 3",
+        "selector": [
+          '#siteContent > .k-sous-step[data-key="3"]'
+        ],
+        "style": null,
+        "blocks": [],
+        "defaultContent": [
+          '.k-sous-step[data-key="3"]'
+        ]
+      },
+      {
+        "id": "rc-step-4",
+        "name": "Funnel step 4",
+        "selector": [
+          '#siteContent > .k-sous-step[data-key="4"]'
+        ],
+        "style": null,
+        "blocks": [],
+        "defaultContent": [
+          '.k-sous-step[data-key="4"]'
+        ]
+      },
+      {
+        "id": "rc-step-5",
+        "name": "Funnel step 5",
+        "selector": [
+          '#siteContent > .k-sous-step[data-key="5"]'
+        ],
+        "style": null,
+        "blocks": [],
+        "defaultContent": [
+          '.k-sous-step[data-key="5"]'
+        ]
+      },
+      {
+        "id": "rc-step-6",
+        "name": "Funnel step 6",
+        "selector": [
+          '#siteContent > .k-sous-step[data-key="6"]'
+        ],
+        "style": null,
+        "blocks": [],
+        "defaultContent": [
+          '.k-sous-step[data-key="6"]'
+        ]
+      },
+      {
+        "id": "rc-step-7",
+        "name": "Funnel step 7",
+        "selector": [
+          '#siteContent > .k-sous-step[data-key="7"]'
+        ],
+        "style": null,
+        "blocks": [],
+        "defaultContent": [
+          '.k-sous-step[data-key="7"]'
+        ]
+      },
+      {
+        "id": "rc-step-8",
+        "name": "Funnel step 8",
+        "selector": [
+          '#siteContent > .k-sous-step[data-key="8"]'
+        ],
+        "style": null,
+        "blocks": [],
+        "defaultContent": [
+          '.k-sous-step[data-key="8"]'
+        ]
+      },
+      {
+        "id": "rc-step-9",
+        "name": "Funnel step 9",
+        "selector": [
+          '#siteContent > .k-sous-step[data-key="9"]'
+        ],
+        "style": null,
+        "blocks": [],
+        "defaultContent": [
+          '.k-sous-step[data-key="9"]'
+        ]
+      },
+      {
+        "id": "rc-step-10",
+        "name": "Funnel step 10",
+        "selector": [
+          '#siteContent > .k-sous-step[data-key="10"]'
+        ],
+        "style": null,
+        "blocks": [],
+        "defaultContent": [
+          '.k-sous-step[data-key="10"]'
+        ]
+      },
+      {
+        "id": "rc-step-11",
+        "name": "Funnel step 11",
+        "selector": [
+          '#siteContent > .k-sous-step[data-key="11"]'
+        ],
+        "style": null,
+        "blocks": [],
+        "defaultContent": [
+          '.k-sous-step[data-key="11"]'
+        ]
+      },
+      {
+        "id": "rc-step-12",
+        "name": "Funnel step 12",
+        "selector": [
+          '#siteContent > .k-sous-step[data-key="12"]'
+        ],
+        "style": null,
+        "blocks": [],
+        "defaultContent": [
+          '.k-sous-step[data-key="12"]'
+        ]
+      },
+      {
         "id": "rc3",
         "name": "Legal mentions",
         "selector": [
@@ -850,7 +641,10 @@ var CustomImportScript = (() => {
     ]
   };
   var parsers = {
-    "souscription": parse
+    "souscription": parse,
+    "souscription-offres": parse2,
+    "souscription-options": parse3,
+    "souscription-reassurance": parse4
   };
   var sectionTransformers = [transform3];
   var fragmentTransformers = [];

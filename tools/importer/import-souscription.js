@@ -2,6 +2,9 @@
 /* global WebImporter */
 
 import souscriptionParser from './parsers/souscription.js';
+import souscriptionOffresParser from './parsers/souscription-offres.js';
+import souscriptionOptionsParser from './parsers/souscription-options.js';
+import souscriptionReassuranceParser from './parsers/souscription-reassurance.js';
 import cleanupTransformer from './transformers/engie-cleanup.js';
 import souscriptionTransformer from './transformers/engie-souscription.js';
 import sectionsTransformer from './transformers/engie-sections.js';
@@ -12,13 +15,31 @@ const PAGE_TEMPLATE = {
     "https://particuliers.engie.fr/souscription/souscription-tel4-contrat/projet.html"
   ],
   "representativeUrl": "https://particuliers.engie.fr/souscription/souscription-tel4-contrat/projet.html",
-  "description": "ENGIE subscription funnel (tel4): promo box, single-page subscription app (souscription block), legal mentions",
+  "description": "ENGIE subscription funnel (tel4) as a single-page app: promo box, souscription block (step 1), one section per step/panel, legal mentions",
   "urlPattern": "/souscription/souscription-tel4-contrat/*",
   "blocks": [
     {
       "name": "souscription",
       "instances": [
         ".k-projet"
+      ]
+    },
+    {
+      "name": "souscription-offres",
+      "instances": [
+        ".k-sous-offres"
+      ]
+    },
+    {
+      "name": "souscription-options",
+      "instances": [
+        ".k-sous-options"
+      ]
+    },
+    {
+      "name": "souscription-reassurance",
+      "instances": [
+        ".k-sous-reassurance"
       ]
     }
   ],
@@ -50,6 +71,162 @@ const PAGE_TEMPLATE = {
       "defaultContent": []
     },
     {
+      "id": "rc-step-0",
+      "name": "Funnel step 0",
+      "selector": [
+        "#siteContent > .k-sous-step[data-key=\"0\"]"
+      ],
+      "style": null,
+      "blocks": [],
+      "defaultContent": [
+        ".k-sous-step[data-key=\"0\"]"
+      ]
+    },
+    {
+      "id": "rc-step-1",
+      "name": "Funnel step 1",
+      "selector": [
+        "#siteContent > .k-sous-step[data-key=\"1\"]"
+      ],
+      "style": null,
+      "blocks": [],
+      "defaultContent": [
+        ".k-sous-step[data-key=\"1\"]"
+      ]
+    },
+    {
+      "id": "rc-step-2",
+      "name": "Funnel step 2",
+      "selector": [
+        "#siteContent > .k-sous-step[data-key=\"2\"]"
+      ],
+      "style": null,
+      "blocks": [],
+      "defaultContent": [
+        ".k-sous-step[data-key=\"2\"]"
+      ]
+    },
+    {
+      "id": "rc-step-3",
+      "name": "Funnel step 3",
+      "selector": [
+        "#siteContent > .k-sous-step[data-key=\"3\"]"
+      ],
+      "style": null,
+      "blocks": [],
+      "defaultContent": [
+        ".k-sous-step[data-key=\"3\"]"
+      ]
+    },
+    {
+      "id": "rc-step-4",
+      "name": "Funnel step 4",
+      "selector": [
+        "#siteContent > .k-sous-step[data-key=\"4\"]"
+      ],
+      "style": null,
+      "blocks": [],
+      "defaultContent": [
+        ".k-sous-step[data-key=\"4\"]"
+      ]
+    },
+    {
+      "id": "rc-step-5",
+      "name": "Funnel step 5",
+      "selector": [
+        "#siteContent > .k-sous-step[data-key=\"5\"]"
+      ],
+      "style": null,
+      "blocks": [],
+      "defaultContent": [
+        ".k-sous-step[data-key=\"5\"]"
+      ]
+    },
+    {
+      "id": "rc-step-6",
+      "name": "Funnel step 6",
+      "selector": [
+        "#siteContent > .k-sous-step[data-key=\"6\"]"
+      ],
+      "style": null,
+      "blocks": [],
+      "defaultContent": [
+        ".k-sous-step[data-key=\"6\"]"
+      ]
+    },
+    {
+      "id": "rc-step-7",
+      "name": "Funnel step 7",
+      "selector": [
+        "#siteContent > .k-sous-step[data-key=\"7\"]"
+      ],
+      "style": null,
+      "blocks": [],
+      "defaultContent": [
+        ".k-sous-step[data-key=\"7\"]"
+      ]
+    },
+    {
+      "id": "rc-step-8",
+      "name": "Funnel step 8",
+      "selector": [
+        "#siteContent > .k-sous-step[data-key=\"8\"]"
+      ],
+      "style": null,
+      "blocks": [],
+      "defaultContent": [
+        ".k-sous-step[data-key=\"8\"]"
+      ]
+    },
+    {
+      "id": "rc-step-9",
+      "name": "Funnel step 9",
+      "selector": [
+        "#siteContent > .k-sous-step[data-key=\"9\"]"
+      ],
+      "style": null,
+      "blocks": [],
+      "defaultContent": [
+        ".k-sous-step[data-key=\"9\"]"
+      ]
+    },
+    {
+      "id": "rc-step-10",
+      "name": "Funnel step 10",
+      "selector": [
+        "#siteContent > .k-sous-step[data-key=\"10\"]"
+      ],
+      "style": null,
+      "blocks": [],
+      "defaultContent": [
+        ".k-sous-step[data-key=\"10\"]"
+      ]
+    },
+    {
+      "id": "rc-step-11",
+      "name": "Funnel step 11",
+      "selector": [
+        "#siteContent > .k-sous-step[data-key=\"11\"]"
+      ],
+      "style": null,
+      "blocks": [],
+      "defaultContent": [
+        ".k-sous-step[data-key=\"11\"]"
+      ]
+    },
+    {
+      "id": "rc-step-12",
+      "name": "Funnel step 12",
+      "selector": [
+        "#siteContent > .k-sous-step[data-key=\"12\"]"
+      ],
+      "style": null,
+      "blocks": [],
+      "defaultContent": [
+        ".k-sous-step[data-key=\"12\"]"
+      ]
+    },
+    {
       "id": "rc3",
       "name": "Legal mentions",
       "selector": [
@@ -67,6 +244,9 @@ const PAGE_TEMPLATE = {
 
 const parsers = {
   'souscription': souscriptionParser,
+  'souscription-offres': souscriptionOffresParser,
+  'souscription-options': souscriptionOptionsParser,
+  'souscription-reassurance': souscriptionReassuranceParser,
 };
 // Late transformers change the DOM (section <hr> markers, shared fragments), so their beforeTransform
 // runs after block discovery.

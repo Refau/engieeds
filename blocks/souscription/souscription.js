@@ -1,11 +1,20 @@
 /*
  * Souscription — single-page prototype of the ENGIE subscription funnel (tel4).
- * Authored rows (key | value): Titre, Accroche, Image, Parrainage, Bouton.
- * Steps are routed with the URL hash (#offre, #options, ...). The prototype keeps the
- * visitor's answers in memory only: it calls no service and sends no data anywhere.
+ *
+ * Authoring:
+ *  - this block: the step-1 card (rows Titre, Accroche, Image, Parrainage, Bouton);
+ *  - every other panel/step is a page section with Section Metadata "Étape | <step>"
+ *    (Énergies, Client, Date, Adresse, Offre, Options, Coordonnées, Relevés, Paiement,
+ *    Mandat, Confirmation), optionally "Situation | Emménagement / Changement de fournisseur".
+ *    Its content is free (text, images, any block). A "[formulaire]" paragraph marks where
+ *    the step's form is shown (default: after the content). Offers and options are the rows
+ *    of the Souscription Offres / Souscription Options blocks.
+ *
+ * The step sections are taken out of the page flow and shown one at a time (hash routing:
+ * #offre, #options, ...). Answers stay in memory only: no service is called, nothing is sent.
  */
 import {
-  STEPS, TEXTS, OFFERS, OPTIONS, SAMPLE_ADDRESSES, AUTHORING, LIST_GROUPS,
+  STEPS, TEXTS, FALLBACK_TITLES, SAMPLE_ADDRESSES,
 } from './souscription-config.js';
 
 const ICONS = new URL('./icons/', import.meta.url).href;
@@ -32,12 +41,19 @@ const nextId = (p) => { uid += 1; return `souscription-${p}-${uid}`; };
 const icon = (name, cls = 'souscription-icon') => h('img', {
   class: cls, src: `${ICONS}${name}.svg`, alt: '', width: 24, height: 24, loading: 'lazy',
 });
-const fmt = (s, vars) => s.replace(/\{\s*\{?\s*(\w+)\s*\}?\s*\}/g, (m, k) => (vars[k] ?? ''));
+const fmt = (s, vars) => s.replace(/\{\s*(\w+)\s*\}/g, (m, k) => (vars[k] ?? m));
 const euros = (n) => `${n.toFixed(2).replace('.', ',').replace(',00', '')} €`;
 const longDate = (d) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '');
 
 function button(label, attrs = {}, variant = 'primary') {
   return h('button', { type: 'button', class: `button ${variant}`, ...attrs }, label);
+}
+
+function errorLine() {
+  return h('p', { class: 'souscription-error', 'aria-live': 'polite' });
 }
 
 function field({
@@ -63,13 +79,12 @@ function choice({
   type = 'radio', name, value, label, checked, iconName, cls = '',
 }) {
   const id = nextId(name);
-  const input = h('input', {
-    type, id, name, value, checked,
-  });
   return h(
     'div',
     { class: `souscription-choice ${cls}` },
-    input,
+    h('input', {
+      type, id, name, value, checked,
+    }),
     h('label', { for: id }, iconName ? icon(iconName, 'souscription-choice-icon') : null, h('span', { html: label })),
   );
 }
@@ -86,6 +101,7 @@ function initialState() {
     situation: null,
     date: null,
     address: null,
+    addressMode: null,
     promo: '',
     promoOk: false,
     layer: null,
@@ -101,115 +117,16 @@ function initialState() {
 let state = initialState();
 
 const projetDone = () => state.energies.length && state.situation && state.date && state.address;
-const offer = () => OFFERS.find((o) => o.id === state.offerId);
 const energiesKey = () => (state.energies.length === 2 ? 'both' : state.energies[0]);
-const matches = (item) => (item.energies.length === state.energies.length
-  ? item.energies.every((e) => state.energies.includes(e))
-  : false);
+const SITUATION_SLUG = { EMDM: 'emmenagement', CHF: 'changement-de-fournisseur' };
 
 /* ---------- authored content ---------- */
-/* cell value: plain text, or the inner HTML when the author used formatting */
-function cellValue(cell) {
-  let node = cell;
-  if (cell.children.length === 1 && cell.firstElementChild.tagName === 'P') node = cell.firstElementChild;
-  const html = node.innerHTML.trim();
-  return /<(?!br\b)[a-z]/i.test(html) || html.includes('<br') ? html : node.textContent.trim();
-}
-
-const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-  .replace(/[^a-z0-9]+/g, '-')
-  .replace(/^-|-$/g, '');
-const parseEnergies = (v) => {
-  const t = v.toLowerCase();
-  const out = [];
-  if (/lec/.test(t)) out.push('elec');
-  if (/gaz/.test(t)) out.push('gaz');
-  return out.length ? out : ['elec'];
-};
-const parsePrice = (v) => Number.parseFloat(String(v).replace(',', '.').replace(/[^\d.]/g, '')) || 0;
-
-function setPath(path, value) {
-  if (path.startsWith('steps.')) {
-    const step = STEPS.find((st) => st.id === path.slice(6));
-    if (step) step.label = value;
-    return;
-  }
-  if (path === 'paiement.days') {
-    const days = String(value).split(/[,;\s]+/).map(Number).filter((d) => d >= 1 && d <= 31);
-    if (days.length) T.paiement.days = days;
-    return;
-  }
-  const keys = path.split('.');
-  const last = keys.pop();
-  const target = keys.reduce((o, k) => (o ? o[k] : undefined), T);
-  if (target && typeof target[last] === 'string') target[last] = value;
-}
-
-/* list group rows -> config arrays (an empty group keeps the defaults) */
-function applyLists(lists) {
-  const text = (c) => (c ? c.textContent.trim() : '');
-  const replace = (arr, items) => { if (items.length) arr.splice(0, arr.length, ...items); };
-  replace(OFFERS, (lists.offres || []).map((r) => ({
-    id: slug(text(r[0])),
-    name: text(r[0]),
-    energies: parseEnergies(text(r[1])),
-    badge: text(r[2]) || undefined,
-    promo: text(r[3]) || undefined,
-    desc: r[4] ? cellValue(r[4]) : '',
-    price: parsePrice(text(r[5])),
-  })).filter((o) => o.name));
-  replace(OPTIONS, (lists.options || []).map((r) => ({
-    id: slug(text(r[0])), name: text(r[0]), energies: parseEnergies(text(r[1])), desc: r[2] ? cellValue(r[2]) : '', price: parsePrice(text(r[3])),
-  })).filter((o) => o.name));
-  const icons = T.offre.reassurance.map((x) => x.icon);
-  replace(T.offre.reassurance, (lists.reassurance || []).filter((r) => r[0])
-    .map((r, i) => ({ icon: icons[i % icons.length], html: cellValue(r[0]) })));
-  replace(T.confirmation.steps.EMDM, (lists.etapesEMDM || []).map((r) => ({ title: text(r[0]), desc: r[1] ? cellValue(r[1]) : '' })).filter((x) => x.title));
-  replace(T.confirmation.steps.CHF, (lists.etapesCHF || []).map((r) => ({ title: text(r[0]), desc: r[1] ? cellValue(r[1]) : '' })).filter((x) => x.title));
-  replace(SAMPLE_ADDRESSES, (lists.adresses || []).map((r) => text(r[0])).filter(Boolean));
-}
-
-/*
- * Reads the block table: the first rows (no group) are the step-1 card; then a one-cell row
- * opens a group ("Étape : Offre", "Liste : Offres", ...) whose rows override the defaults.
- */
-function readAuthored(block) {
+function readCard(block) {
   const cfg = {};
-  const lists = {};
-  let group = null;
-  const norm = (t) => t.replace(/\s+/g, ' ').trim().toLowerCase();
-  const fieldGroups = Object.fromEntries(AUTHORING.map((g) => [norm(g.group), g]));
-  const listGroups = Object.fromEntries(Object.entries(LIST_GROUPS)
-    .map(([k, g]) => [norm(g.group), { key: k, ...g }]));
-
   [...block.children].forEach((row) => {
-    const cells = [...row.children];
-    if (!cells.length) return;
-    const first = norm(cells[0].textContent);
-    if (cells.length === 1 && (fieldGroups[first] || listGroups[first])) {
-      group = fieldGroups[first] || listGroups[first];
-      return;
-    }
-    if (!group) {
-      const [, value] = cells;
-      if (value) cfg[first] = value;
-      return;
-    }
-    if (group.columns) {
-      // skip the column-names row
-      if (cells.every((c, i) => norm(c.textContent) === norm(group.columns[i] || ''))) return;
-      (lists[group.key] ||= []).push(cells);
-      return;
-    }
-    const match = group.fields.find(([label]) => norm(label) === first);
-    if (match && cells[1]) {
-      const [, path] = match;
-      const link = path.endsWith('Href') ? cells[1].querySelector('a') : null;
-      setPath(path, link ? link.getAttribute('href') : cellValue(cells[1]));
-    }
+    const [k, v] = row.children;
+    if (k && v) cfg[k.textContent.trim().toLowerCase()] = v;
   });
-  applyLists(lists);
-
   return {
     title: cfg.titre?.textContent.trim() || 'Commençons par trouver l’offre qu’il vous faut',
     hook: cfg.accroche?.querySelector('h1, h2, h3')?.textContent.trim() || cfg.accroche?.textContent.trim() || '',
@@ -221,6 +138,123 @@ function readAuthored(block) {
   };
 }
 
+const parseEnergies = (v) => {
+  const t = v.toLowerCase();
+  const out = [];
+  if (/lec/.test(t)) out.push('elec');
+  if (/gaz/.test(t)) out.push('gaz');
+  return out.length ? out : ['elec'];
+};
+const parsePrice = (v) => Number.parseFloat(String(v).replace(',', '.').replace(/[^\d.]/g, '')) || 0;
+
+/* rows of a Souscription Offres / Options block (the column-names row is skipped) */
+function readItems(table, withBadge) {
+  if (!table) return [];
+  return [...table.children].map((row) => [...row.children]).filter((cells) => {
+    const first = cells[0]?.textContent.trim().toLowerCase();
+    return first && first !== 'nom';
+  }).map((cells) => {
+    const text = (i) => (cells[i] ? cells[i].textContent.trim() : '');
+    const name = text(0);
+    return {
+      id: slug(name),
+      name,
+      energies: parseEnergies(text(1)),
+      price: parsePrice(text(2)),
+      badge: withBadge ? text(3) : '',
+      desc: cells[withBadge ? 4 : 3]?.innerHTML || '',
+    };
+  });
+}
+
+/* ---------- step sections ---------- */
+const store = {
+  el: null, sections: [], offers: [], options: [],
+};
+
+function collectSections(block) {
+  const main = block.closest('main') || document;
+  store.el = h('div', { class: 'souscription-store', hidden: true });
+  block.append(store.el);
+  main.querySelectorAll(':scope > .section[data-etape]').forEach((section) => {
+    store.sections.push({ etape: section.dataset.etape, situation: section.dataset.situation || '', el: section });
+    store.el.append(section);
+  });
+  const offersSection = store.sections.find((s) => s.etape === 'offre');
+  const optionsSection = store.sections.find((s) => s.etape === 'options');
+  store.offers = readItems(offersSection?.el.querySelector('.souscription-offres'), true);
+  store.options = readItems(optionsSection?.el.querySelector('.souscription-options'), false);
+}
+
+function sectionFor(etape) {
+  const all = store.sections.filter((s) => s.etape === etape);
+  const wanted = SITUATION_SLUG[state.situation];
+  return (all.find((s) => s.situation && s.situation === wanted)
+    || all.find((s) => !s.situation) || all[0] || null);
+}
+
+/* move every displayed section back to the (hidden) store and drop the generated widgets */
+function unmountSections() {
+  store.sections.forEach(({ el }) => {
+    el.querySelectorAll('.souscription-widget').forEach((w) => w.remove());
+    el.querySelectorAll('[data-souscription-hidden]').forEach((n) => {
+      n.hidden = false;
+      n.removeAttribute('data-souscription-hidden');
+    });
+    if (el.parentElement !== store.el) store.el.append(el);
+  });
+}
+
+const hideNode = (n) => { n.hidden = true; n.setAttribute('data-souscription-hidden', ''); };
+
+/*
+ * Authored content of a step + its widget. The widget goes at the "[formulaire]" marker,
+ * or in place of an anchor block (offers/options table), else after the content.
+ * Placeholders {prenom} / {date} are filled in a copy of the section.
+ */
+function stepContent(etape, widget, { anchor, vars } = {}) {
+  const entry = sectionFor(etape);
+  const box = h('div', { class: 'souscription-step-content' });
+  const w = widget ? h('div', { class: 'souscription-widget' }, widget) : null;
+  if (!entry) {
+    box.append(h('h2', { class: 'souscription-step-title', tabindex: '-1' }, fmt(FALLBACK_TITLES[etape] || '', vars || {})));
+    if (w) box.append(w);
+    return box;
+  }
+  let { el } = entry;
+  if (vars) {
+    el = el.cloneNode(true);
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      node.nodeValue = fmt(node.nodeValue, vars);
+    }
+  }
+  el.style.display = '';
+  const heading = el.querySelector('h1, h2');
+  if (heading) {
+    heading.classList.add('souscription-step-title');
+    heading.setAttribute('tabindex', '-1');
+  }
+  if (w) {
+    const marker = [...el.querySelectorAll('p')].find((p) => /^\[\s*formulaire\s*\]$/i.test(p.textContent.trim()));
+    const anchorBlock = anchor ? el.querySelector(anchor) : null;
+    if (marker) {
+      marker.after(w);
+      hideNode(marker);
+    } else if (anchorBlock) {
+      const wrapper = anchorBlock.parentElement?.classList.contains(`${anchor.slice(1)}-wrapper`)
+        ? anchorBlock.parentElement : anchorBlock;
+      wrapper.after(w);
+      hideNode(wrapper);
+    } else {
+      (el.lastElementChild || el).append(w);
+    }
+  }
+  box.append(el);
+  return box;
+}
+
 /* ---------- step 1: projet ---------- */
 const QUESTIONS = ['energies', 'situation', 'date', 'adresse'];
 const LAYER_OF = {
@@ -228,106 +262,88 @@ const LAYER_OF = {
 };
 
 function answerOf(q) {
-  if (q === 'energies') return state.energies.length ? T.projet.energies.answers[energiesKey()] : null;
-  if (q === 'situation') return state.situation ? T.projet.situation[state.situation] : null;
+  if (q === 'energies') return state.energies.length ? T.energies.answers[energiesKey()] : null;
+  if (q === 'situation') return state.situation ? T.situation[state.situation] : null;
   if (q === 'date') return state.date ? longDate(state.date) : null;
   if (q === 'adresse') return state.address ? state.address.label : null;
   return null;
 }
 
-function renderLayer(ctx) {
-  const { rerender } = ctx;
-  const back = (to) => h('button', {
-    type: 'button', class: 'souscription-back', onclick: () => { state.layer = to; rerender(); },
-  }, T.back);
-  const P = T.projet;
-  let body;
-
-  if (state.layer === 'energies') {
-    const err = h('p', { class: 'souscription-error', 'aria-live': 'polite' });
-    const group = h(
-      'div',
-      { class: 'souscription-cards', role: 'group', 'aria-label': P.energies.title },
-      choice({
-        type: 'checkbox', name: 'energie', value: 'elec', label: P.energies.elec, checked: state.energies.includes('elec'), iconName: 'electricite', cls: 'souscription-choice-card',
-      }),
-      choice({
-        type: 'checkbox', name: 'energie', value: 'gaz', label: P.energies.gaz, checked: state.energies.includes('gaz'), iconName: 'gaz', cls: 'souscription-choice-card',
-      }),
-    );
-    body = [
-      h('h3', { class: 'souscription-layer-title' }, P.energies.title),
-      group,
-      info(P.energies.info),
-      err,
-      button(T.validate, {
-        onclick: () => {
-          const values = [...group.querySelectorAll('input:checked')].map((i) => i.value);
-          if (!values.length) { err.textContent = P.energies.error; return; }
-          state.energies = values;
-          state.offerId = null;
-          state.options = [];
-          state.layer = state.situation ? null : 'client';
-          rerender();
-        },
-      }),
-    ];
-  } else if (state.layer === 'client') {
-    const err = h('p', { class: 'souscription-error', 'aria-live': 'polite' });
-    const clientGroup = h(
-      'fieldset',
-      { class: 'souscription-radios' },
-      h('legend', { class: 'souscription-layer-title' }, P.client.title),
-      choice({
-        name: 'client', value: 'oui', label: P.client.yes, checked: state.client === true,
-      }),
-      choice({
-        name: 'client', value: 'non', label: P.client.no, checked: state.client === false,
-      }),
-    );
-    clientGroup.addEventListener('change', (e) => { state.client = e.target.value === 'oui'; rerender(); });
-    const parts = [back('energies'), clientGroup];
-    if (state.client === true) {
-      parts.push(info(P.client.yesInfo), h('p', { class: 'souscription-actions' }, h('a', { class: 'button primary', href: P.client.yesHref }, P.client.yesLink)));
-    } else if (state.client === false) {
-      const sitGroup = h(
-        'fieldset',
-        { class: 'souscription-radios' },
-        h('legend', { class: 'souscription-layer-title' }, P.situation.title),
-        choice({
-          name: 'situation', value: 'EMDM', label: P.situation.EMDM, checked: state.situation === 'EMDM',
-        }),
-        choice({
-          name: 'situation', value: 'CHF', label: P.situation.CHF, checked: state.situation === 'CHF',
-        }),
-      );
-      parts.push(sitGroup, err, button(T.validate, {
-        onclick: () => {
-          const v = sitGroup.querySelector('input:checked');
-          if (!v) { err.textContent = P.situation.error; return; }
-          state.situation = v.value;
-          state.layer = state.date ? null : 'date';
-          rerender();
-        },
-      }));
-    }
-    body = parts;
-  } else if (state.layer === 'date') {
-    // eslint-disable-next-line no-use-before-define
-    const calendar = renderCalendar(ctx);
-    body = [back('client'), h('h3', { class: 'souscription-layer-title' }, P.date.title), calendar, info(P.date.info)];
-  } else if (state.layer === 'adresse') {
-    // eslint-disable-next-line no-use-before-define
-    body = [back('date'), ...renderAddress(ctx)];
-  }
-  return h('section', { class: 'souscription-layer', 'aria-label': T.projet.questions[Object.keys(LAYER_OF).find((k) => LAYER_OF[k] === state.layer)] || '' }, body);
+function energiesWidget({ rerender }) {
+  const err = errorLine();
+  const group = h(
+    'div',
+    { class: 'souscription-cards', role: 'group', 'aria-label': T.questions.energies },
+    choice({
+      type: 'checkbox', name: 'energie', value: 'elec', label: T.energies.elec, checked: state.energies.includes('elec'), iconName: 'electricite', cls: 'souscription-choice-card',
+    }),
+    choice({
+      type: 'checkbox', name: 'energie', value: 'gaz', label: T.energies.gaz, checked: state.energies.includes('gaz'), iconName: 'gaz', cls: 'souscription-choice-card',
+    }),
+  );
+  return [group, err, button(T.validate, {
+    class: 'button primary souscription-submit',
+    onclick: () => {
+      const values = [...group.querySelectorAll('input:checked')].map((i) => i.value);
+      if (!values.length) { err.textContent = T.energies.error; return; }
+      state.energies = values;
+      state.offerId = null;
+      state.options = [];
+      state.layer = state.situation ? null : 'client';
+      rerender();
+    },
+  })];
 }
 
-function renderCalendar({ rerender }) {
-  const P = T.projet.date;
+function clientWidget({ rerender }) {
+  const clientGroup = h(
+    'fieldset',
+    { class: 'souscription-radios' },
+    h('legend', { class: 'souscription-visually-hidden' }, T.questions.situation),
+    choice({
+      name: 'client', value: 'oui', label: T.client.yes, checked: state.client === true,
+    }),
+    choice({
+      name: 'client', value: 'non', label: T.client.no, checked: state.client === false,
+    }),
+  );
+  clientGroup.addEventListener('change', (e) => { state.client = e.target.value === 'oui'; rerender(); });
+  const parts = [clientGroup];
+  if (state.client === true) {
+    parts.push(info(T.client.yesInfo), h('p', { class: 'souscription-actions' }, h('a', { class: 'button primary', href: T.client.yesHref }, T.client.yesLink)));
+  } else if (state.client === false) {
+    const err = errorLine();
+    const sitGroup = h(
+      'fieldset',
+      { class: 'souscription-radios' },
+      h('legend', { class: 'souscription-layer-subtitle' }, T.situation.title),
+      choice({
+        name: 'situation', value: 'EMDM', label: T.situation.EMDM, checked: state.situation === 'EMDM',
+      }),
+      choice({
+        name: 'situation', value: 'CHF', label: T.situation.CHF, checked: state.situation === 'CHF',
+      }),
+    );
+    parts.push(sitGroup, err, button(T.validate, {
+      class: 'button primary souscription-submit',
+      onclick: () => {
+        const v = sitGroup.querySelector('input:checked');
+        if (!v) { err.textContent = T.situation.error; return; }
+        if (state.situation !== v.value) state.address = null;
+        state.situation = v.value;
+        state.layer = state.date ? null : 'date';
+        rerender();
+      },
+    }));
+  }
+  return parts;
+}
+
+function dateWidget({ rerender }) {
+  const P = T.date;
   const min = new Date(); min.setHours(0, 0, 0, 0); min.setDate(min.getDate() + 1);
   const max = new Date(min); max.setMonth(max.getMonth() + 6);
-  const err = h('p', { class: 'souscription-error', 'aria-live': 'polite' });
+  const err = errorLine();
   let view = new Date((state.date || min).getFullYear(), (state.date || min).getMonth(), 1);
   let selected = state.date;
   const wrap = h('div', { class: 'souscription-calendar' });
@@ -335,44 +351,45 @@ function renderCalendar({ rerender }) {
   const draw = () => {
     wrap.textContent = '';
     const monthLabel = view.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-    const prevDisabled = view <= new Date(min.getFullYear(), min.getMonth(), 1);
-    const nextDisabled = view >= new Date(max.getFullYear(), max.getMonth(), 1);
-    const grid = h('div', { class: 'souscription-calendar-grid', role: 'grid', 'aria-label': monthLabel });
+    const grid = h('div', { class: 'souscription-calendar-grid', role: 'group', 'aria-label': monthLabel });
     ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'].forEach((d) => grid.append(h('span', { class: 'souscription-calendar-dow', 'aria-hidden': 'true' }, d)));
     const offset = (view.getDay() + 6) % 7;
     for (let i = 0; i < offset; i += 1) grid.append(h('span'));
     const days = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
-    for (let d = 1; d <= days; d += 1) {
-      const date = new Date(view.getFullYear(), view.getMonth(), d);
-      const disabled = date < min || date > max;
+    const dayOf = (i) => new Date(view.getFullYear(), view.getMonth(), i + 1);
+    const dates = Array.from({ length: days }, (_, i) => dayOf(i));
+    dates.forEach((date) => {
       const isSel = selected && date.getTime() === selected.getTime();
       grid.append(h('button', {
         type: 'button',
         class: `souscription-day${isSel ? ' is-selected' : ''}`,
-        disabled,
+        disabled: date < min || date > max,
         'aria-pressed': isSel ? 'true' : 'false',
         'aria-label': date.toLocaleDateString('fr-FR', {
           weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
         }),
-        // eslint-disable-next-line no-loop-func
         onclick: () => { selected = date; err.textContent = ''; draw(); },
-      }, String(d)));
-    }
+      }, String(date.getDate())));
+    });
+    const nav = (dir, label, disabled) => h('button', {
+      type: 'button',
+      class: `souscription-calendar-nav ${dir < 0 ? 'prev' : 'next'}`,
+      'aria-label': label,
+      disabled,
+      onclick: () => { view = new Date(view.getFullYear(), view.getMonth() + dir, 1); draw(); },
+    });
     wrap.append(
       h(
         'div',
         { class: 'souscription-calendar-head' },
-        h('button', {
-          type: 'button', class: 'souscription-calendar-nav prev', 'aria-label': P.prev, disabled: prevDisabled, onclick: () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); draw(); },
-        }),
+        nav(-1, P.prev, view <= new Date(min.getFullYear(), min.getMonth(), 1)),
         h('p', { class: 'souscription-calendar-month', 'aria-live': 'polite' }, monthLabel),
-        h('button', {
-          type: 'button', class: 'souscription-calendar-nav next', 'aria-label': P.next, disabled: nextDisabled, onclick: () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); draw(); },
-        }),
+        nav(1, P.next, view >= new Date(max.getFullYear(), max.getMonth(), 1)),
       ),
       grid,
       err,
       button(T.validate, {
+        class: 'button primary souscription-submit',
         onclick: () => {
           if (!selected) { err.textContent = P.error; return; }
           state.date = selected;
@@ -386,13 +403,13 @@ function renderCalendar({ rerender }) {
   return wrap;
 }
 
-function renderAddress({ rerender }) {
-  const P = T.projet.adresse;
-  const mode = state.address?.mode || state.addressMode || null;
+function addressWidget({ rerender }) {
+  const P = T.adresse;
+  const mode = state.addressMode || state.address?.mode || null;
   const modes = h(
     'fieldset',
     { class: 'souscription-radios' },
-    h('legend', { class: 'souscription-layer-title' }, state.situation === 'CHF' ? P.titleCHF : P.title),
+    h('legend', { class: 'souscription-visually-hidden' }, T.questions.adresse),
     choice({
       name: 'adresse', value: 'manual', label: P.manual, checked: mode === 'manual',
     }),
@@ -401,7 +418,7 @@ function renderAddress({ rerender }) {
     }),
   );
   modes.addEventListener('change', (e) => { state.addressMode = e.target.value; rerender(); });
-  const out = [modes, info(state.situation === 'CHF' ? P.infoCHF : P.infoEMDM)];
+  const out = [modes];
   if (!mode) return out;
 
   if (mode === 'manual') {
@@ -419,7 +436,7 @@ function renderAddress({ rerender }) {
     let active = -1;
     const close = () => { list.hidden = true; addr.input.setAttribute('aria-expanded', 'false'); active = -1; };
     const pick = (v) => { addr.input.value = v; close(); addr.setError(''); };
-    const update = () => {
+    addr.input.addEventListener('input', () => {
       const q = addr.input.value.trim().toLowerCase();
       list.textContent = '';
       if (q.length < 2) { close(); return; }
@@ -430,8 +447,7 @@ function renderAddress({ rerender }) {
       }, icon('adresse-pin'), a)));
       list.hidden = false;
       addr.input.setAttribute('aria-expanded', 'true');
-    };
-    addr.input.addEventListener('input', update);
+    });
     addr.input.addEventListener('blur', close);
     addr.input.addEventListener('keydown', (e) => {
       const opts = [...list.querySelectorAll('.souscription-suggestion')];
@@ -450,7 +466,8 @@ function renderAddress({ rerender }) {
     const occupant = field({
       label: P.occupantLabel, name: 'occupant', placeholder: P.occupantPlaceholder, value: state.address?.occupant || '', autocomplete: 'off',
     });
-    out.push(h('h3', { class: 'souscription-layer-subtitle' }, P.manualTitle), addr.el, occupant.el, h('p', { class: 'souscription-legal' }, P.consent), button(P.submit, {
+    out.push(addr.el, occupant.el, button(P.submit, {
+      class: 'button primary souscription-submit',
       onclick: () => {
         const v = addr.input.value.trim();
         if (!/\d{5}/.test(v) || v.length < 10) { addr.setError(P.addressError); addr.input.focus(); return; }
@@ -463,7 +480,8 @@ function renderAddress({ rerender }) {
     const pdl = field({
       label: P.pdlLabel, name: 'pdl', placeholder: P.pdlPlaceholder, inputmode: 'numeric', maxlength: 14, value: state.address?.mode === 'auto' ? state.address.pdl : '', required: true, autocomplete: 'off',
     });
-    out.push(pdl.el, h('p', { class: 'souscription-legal' }, P.consent), button(P.submit, {
+    out.push(pdl.el, button(P.submit, {
+      class: 'button primary souscription-submit',
       onclick: () => {
         const v = pdl.input.value.replace(/\s/g, '');
         if (!/^\d{14}$/.test(v)) { pdl.setError(P.pdlError); pdl.input.focus(); return; }
@@ -476,68 +494,80 @@ function renderAddress({ rerender }) {
   return out;
 }
 
-function renderProjet(ctx, authored) {
-  const P = T.projet;
-  const card = h('div', { class: 'souscription-card' }, h('h2', { class: 'souscription-card-title', tabindex: '-1' }, authored.title));
+const LAYERS = {
+  energies: { widget: energiesWidget },
+  client: { widget: clientWidget, back: 'energies' },
+  date: { widget: dateWidget, back: 'client' },
+  adresse: { widget: addressWidget, back: 'date' },
+};
+
+function renderLayer(ctx) {
+  const layer = LAYERS[state.layer];
+  const back = layer.back ? h('button', {
+    type: 'button', class: 'souscription-back', onclick: () => { state.layer = layer.back; ctx.rerender(); },
+  }, T.back) : null;
+  const question = Object.keys(LAYER_OF).find((k) => LAYER_OF[k] === state.layer);
+  return h(
+    'section',
+    { class: 'souscription-layer', 'aria-label': T.questions[question] },
+    back,
+    stepContent(state.layer, layer.widget(ctx)),
+  );
+}
+
+function renderProjet(ctx, card) {
+  const box = h('div', { class: 'souscription-card' }, h('h2', { class: 'souscription-card-title', tabindex: '-1' }, card.title));
   const qButton = (q) => {
     const idx = QUESTIONS.indexOf(q);
     const enabled = QUESTIONS.slice(0, idx).every((p) => answerOf(p));
     const answer = answerOf(q);
-    const current = state.layer === LAYER_OF[q] || (q === 'situation' && state.layer === 'client');
+    const current = state.layer === LAYER_OF[q];
     return h('button', {
       type: 'button',
       class: `souscription-question${answer ? ' is-done' : ''}${current ? ' is-current' : ''}`,
       disabled: !enabled,
       'aria-expanded': current ? 'true' : 'false',
       onclick: () => { state.layer = LAYER_OF[q]; ctx.rerender(); },
-    }, answer ? icon('check') : icon(`btn-${q}`), h('span', {}, answer || P.questions[q]));
+    }, answer ? icon('check') : icon(`btn-${q}`), h('span', {}, answer || T.questions[q]));
   };
-  card.append(
+  box.append(
     qButton('energies'),
     h('div', { class: 'souscription-question-row' }, qButton('situation'), qButton('date')),
     qButton('adresse'),
   );
 
-  // referral code
   const promoId = nextId('promo');
-  const promoMsg = h('p', { class: 'souscription-error', 'aria-live': 'polite' }, state.promoOk ? P.promo.ok : '');
-  if (state.promoOk) promoMsg.classList.add('is-ok');
+  const promoMsg = h('p', { class: `souscription-error${state.promoOk ? ' is-ok' : ''}`, 'aria-live': 'polite' }, state.promoOk ? T.promo.ok : '');
   const promoInput = h('input', {
-    id: promoId, type: 'text', name: 'promoCode', placeholder: P.promo.placeholder, value: state.promo, autocomplete: 'off', maxlength: 9,
+    id: promoId, type: 'text', name: 'promoCode', placeholder: T.promo.placeholder, value: state.promo, autocomplete: 'off', maxlength: 9,
   });
   const applyPromo = () => {
-    const v = promoInput.value.trim();
-    state.promo = v;
-    state.promoOk = /^[A-Z]{3}\d{6}$/.test(v);
-    promoMsg.textContent = state.promoOk ? P.promo.ok : P.promo.error;
+    state.promo = promoInput.value.trim();
+    state.promoOk = /^[A-Z]{3}\d{6}$/.test(state.promo);
+    promoMsg.textContent = state.promoOk ? T.promo.ok : T.promo.error;
     promoMsg.classList.toggle('is-ok', state.promoOk);
   };
-  card.append(h(
+  box.append(h(
     'div',
     { class: 'souscription-promo' },
-    authored.promoImage ? authored.promoImage.cloneNode(true) : null,
+    card.promoImage ? card.promoImage.cloneNode(true) : null,
     h(
       'div',
       { class: 'souscription-promo-field' },
-      h('label', { for: promoId, html: authored.promoLabel }),
-      h(
-        'div',
-        { class: 'souscription-promo-input' },
-        promoInput,
-        h('button', {
-          type: 'button', class: 'souscription-promo-apply', 'aria-label': P.promo.applyLabel, onclick: applyPromo,
-        }, P.promo.apply),
-      ),
+      h('label', { for: promoId, html: card.promoLabel }),
+      h('div', { class: 'souscription-promo-input' }, promoInput, h('button', {
+        type: 'button', class: 'souscription-promo-apply', 'aria-label': T.promo.applyLabel, onclick: applyPromo,
+      }, T.promo.apply)),
       promoMsg,
     ),
   ));
 
-  const ctaErr = h('p', { class: 'souscription-error', 'aria-live': 'polite' });
-  card.append(h('div', { class: 'souscription-cta' }, button(authored.cta, {
+  const ctaErr = errorLine();
+  box.append(h('div', { class: 'souscription-cta' }, button(card.cta, {
     class: `button primary${projetDone() ? '' : ' is-disabled'}`,
     'aria-disabled': projetDone() ? 'false' : 'true',
     onclick: () => {
-      if (!projetDone()) { ctaErr.textContent = P.ctaError; return; }
+      if (!projetDone()) { ctaErr.textContent = T.ctaError; return; }
       ctx.go('offre');
     },
   }), ctaErr));
@@ -545,18 +575,16 @@ function renderProjet(ctx, authored) {
   const aside = h('div', { class: 'souscription-aside' });
   if (state.layer) aside.append(renderLayer(ctx));
   else {
-    aside.append(h('h2', { class: 'souscription-hook' }, authored.hook));
-    if (authored.image) aside.append(h('div', { class: 'souscription-illustration' }, authored.image.cloneNode(true)));
+    aside.append(h('h2', { class: 'souscription-hook' }, card.hook));
+    if (card.image) aside.append(h('div', { class: 'souscription-illustration' }, card.image.cloneNode(true)));
   }
-  return h('div', { class: 'souscription-projet' }, card, aside);
+  return h('div', { class: 'souscription-projet' }, box, aside);
 }
 
 /* ---------- recap ---------- */
-function total() {
-  const o = offer();
-  const opts = OPTIONS.filter((x) => state.options.includes(x.id)).reduce((s, x) => s + x.price, 0);
-  return (o ? o.price : 0) + opts;
-}
+const chosenOffer = () => store.offers.find((o) => o.id === state.offerId);
+const chosenOptions = () => store.options.filter((o) => state.options.includes(o.id));
+const total = () => (chosenOffer()?.price || 0) + chosenOptions().reduce((s, x) => s + x.price, 0);
 
 function renderRecap(ctx) {
   const R = T.recap;
@@ -566,8 +594,7 @@ function renderRecap(ctx) {
     h('dt', {}, label),
     h('dd', {}, value || '—', step ? h('button', { type: 'button', class: 'souscription-recap-edit', onclick: () => ctx.go(step) }, R.edit) : null),
   );
-  const o = offer();
-  const opts = OPTIONS.filter((x) => state.options.includes(x.id)).map((x) => x.name).join(', ');
+  const o = chosenOffer();
   return h(
     'aside',
     { class: 'souscription-recap', 'aria-label': R.title },
@@ -580,14 +607,14 @@ function renderRecap(ctx) {
       row(R.date, answerOf('date')),
       row(R.adresse, answerOf('adresse')),
       row(R.offre, o ? o.name : null, 'offre'),
-      row(R.options, opts || R.none, 'options'),
+      row(R.options, chosenOptions().map((x) => x.name).join(', ') || R.none, 'options'),
     ),
     o ? h('p', { class: 'souscription-recap-total' }, h('span', {}, R.total), h('strong', {}, `${euros(total())}/mois`)) : null,
   );
 }
 
 /* ---------- steps 2..8 ---------- */
-function stepShell(ctx, id, title, content, { recap = true } = {}) {
+function stepShell(ctx, id, content, { recap = true } = {}) {
   const idx = STEPS.findIndex((s) => s.id === id);
   const back = idx > 1 && id !== 'confirmation' ? h('button', { type: 'button', class: 'souscription-back', onclick: () => ctx.go(STEPS[idx - 1].id) }, T.back) : null;
   const stepper = id === 'confirmation' ? null : h('ol', { class: 'souscription-stepper' }, STEPS.slice(1, -1).map((s, i) => h('li', {
@@ -601,68 +628,58 @@ function stepShell(ctx, id, title, content, { recap = true } = {}) {
     h(
       'div',
       { class: `souscription-step-layout${recap ? '' : ' no-recap'}` },
-      h('div', { class: 'souscription-step-main' }, back, h('h2', { class: 'souscription-step-title', tabindex: '-1' }, title), content),
+      h('div', { class: 'souscription-step-main' }, back, content),
       recap ? renderRecap(ctx) : null,
     ),
   );
 }
 
-function renderOffre(ctx) {
-  const O = T.offre;
-  const single = (o) => o.energies.length === 1 && o.energies[0] === state.energies[0];
-  const list = OFFERS.filter((o) => (state.energies.length === 2 ? matches(o) : single(o)));
-  const cards = h('div', { class: 'souscription-offers' }, list.map((o) => h(
+function itemCard(item, selected, label, onclick, prefix) {
+  return h(
     'article',
-    { class: `souscription-offer${state.offerId === o.id ? ' is-selected' : ''}` },
-    o.badge ? h('p', { class: `souscription-badge souscription-badge-${o.badge === 'Promo' ? 'promo' : 'new'}` }, o.badge) : null,
-    h('h3', {}, o.name),
-    h('p', { class: 'souscription-offer-desc' }, o.desc),
-    o.promo ? h('p', { class: 'souscription-offer-promo' }, o.promo) : null,
-    h('p', { class: 'souscription-offer-price' }, h('strong', {}, `${euros(o.price)}`), '/mois', h('span', {}, O.priceNote)),
-    button(state.offerId === o.id ? O.chosen : O.choose, {
-      'aria-pressed': state.offerId === o.id ? 'true' : 'false',
-      onclick: () => {
-        state.offerId = o.id;
-        const compatible = (id) => OPTIONS.find((x) => x.id === id
-          && x.energies.some((e) => state.energies.includes(e)));
-        state.options = state.options.filter(compatible);
-        ctx.go('options');
-      },
-    }, state.offerId === o.id ? 'primary' : 'secondary'),
-  )));
-  const reassurance = h(
-    'div',
-    { class: 'souscription-reassurance' },
-    h('h3', {}, O.reassuranceTitle),
-    h('ul', {}, O.reassurance.map((r) => h('li', {}, icon(r.icon, 'souscription-reassurance-icon'), h('p', { html: r.html })))),
+    { class: `souscription-offer${selected ? ' is-selected' : ''}` },
+    item.badge ? h('p', { class: `souscription-badge souscription-badge-${/promo/i.test(item.badge) ? 'promo' : 'new'}` }, item.badge) : null,
+    h('h3', {}, item.name),
+    h('div', { class: 'souscription-offer-desc', html: item.desc }),
+    h(
+      'p',
+      { class: 'souscription-offer-price' },
+      h('strong', {}, `${prefix || ''}${euros(item.price)}`),
+      '/mois',
+      prefix ? null : h('span', {}, T.offre.priceNote),
+    ),
+    button(label, { 'aria-pressed': selected ? 'true' : 'false', onclick }, selected ? 'primary' : 'secondary'),
   );
-  return stepShell(ctx, 'offre', O.title, [info(O.estimation), cards, reassurance], { recap: false });
+}
+
+function renderOffre(ctx) {
+  const same = (o) => o.energies.length === state.energies.length
+    && o.energies.every((e) => state.energies.includes(e));
+  const list = store.offers.filter(same);
+  const pick = (o) => () => {
+    state.offerId = o.id;
+    const compatible = (id) => store.options.find((x) => x.id === id
+      && x.energies.some((e) => state.energies.includes(e)));
+    state.options = state.options.filter(compatible);
+    ctx.go('options');
+  };
+  const cards = list.length
+    ? h('div', { class: 'souscription-offers' }, list.map((o) => itemCard(o, state.offerId === o.id, state.offerId === o.id ? T.offre.chosen : T.offre.choose, pick(o))))
+    : h('p', {}, T.offre.none);
+  return stepShell(ctx, 'offre', stepContent('offre', cards, { anchor: '.souscription-offres' }), { recap: false });
 }
 
 function renderOptions(ctx) {
-  const O = T.options;
-  const list = OPTIONS.filter((x) => x.energies.some((e) => state.energies.includes(e)));
+  const list = store.options.filter((x) => x.energies.some((e) => state.energies.includes(e)));
   const cards = h('div', { class: 'souscription-options' }, list.map((x) => {
     const on = state.options.includes(x.id);
-    return h(
-      'article',
-      { class: `souscription-option${on ? ' is-selected' : ''}` },
-      h('h3', {}, x.name),
-      h('p', {}, x.desc),
-      h('p', { class: 'souscription-offer-price' }, h('strong', {}, `+ ${euros(x.price)}`), '/mois'),
-      button(on ? O.added : O.add, {
-        'aria-pressed': on ? 'true' : 'false',
-        onclick: () => {
-          state.options = on ? state.options.filter((id) => id !== x.id) : [...state.options, x.id];
-          ctx.rerender();
-        },
-      }, on ? 'primary' : 'secondary'),
-    );
+    return itemCard(x, on, on ? T.options.added : T.options.add, () => {
+      state.options = on ? state.options.filter((id) => id !== x.id) : [...state.options, x.id];
+      ctx.rerender();
+    }, '+ ');
   }));
-  return stepShell(ctx, 'options', O.title, [
-    h('p', { class: 'souscription-step-subtitle' }, O.subtitle),
-    cards,
-    info(O.reassurance),
+  return stepShell(ctx, 'options', [
+    stepContent('options', cards, { anchor: '.souscription-options' }),
     h('p', { class: 'souscription-actions' }, button(T.next, { onclick: () => ctx.go('coordonnees') })),
   ]);
 }
@@ -681,7 +698,7 @@ function renderCoordonnees(ctx) {
       name: 'civilite', value: 'M', label: C.monsieur, checked: c.civilite === 'M',
     }),
   );
-  const civErr = h('p', { class: 'souscription-error', 'aria-live': 'polite' });
+  const civErr = errorLine();
   const f = {
     prenom: field({
       label: C.firstName, name: 'prenom', value: c.prenom, required: true, autocomplete: 'given-name',
@@ -712,10 +729,7 @@ function renderCoordonnees(ctx) {
     h('div', { class: 'souscription-form-row' }, f.prenom.el, f.nom.el),
     f.email.el,
     h('div', { class: 'souscription-form-row' }, f.tel.el, f.naissance.el),
-    h('h3', {}, C.documentsTitle),
-    info(`<strong>${C.felTitle}</strong><br>${C.felDesc}`),
-    ...consents,
-    h('p', { class: 'souscription-legal' }, C.bloctel),
+    h('div', { class: 'souscription-consents' }, consents),
   );
   const submit = () => {
     let ok = true;
@@ -730,7 +744,7 @@ function renderCoordonnees(ctx) {
       fl.setError(msg);
       if (msg) ok = false;
     });
-    if (!ok) { form.querySelector('[aria-invalid="true"], input:not(:checked)')?.focus(); return; }
+    if (!ok) { form.querySelector('[aria-invalid="true"]')?.focus(); return; }
     state.coords = {
       civilite: civV.value,
       ...Object.fromEntries(Object.entries(f).map(([k, fl]) => [k, fl.input.value.trim()])),
@@ -738,7 +752,8 @@ function renderCoordonnees(ctx) {
     };
     ctx.go('releves');
   };
-  return stepShell(ctx, 'coordonnees', C.title, [form, h('p', { class: 'souscription-actions' }, button(T.next, { onclick: submit }))]);
+  form.append(h('p', { class: 'souscription-actions' }, button(T.next, { onclick: submit })));
+  return stepShell(ctx, 'coordonnees', stepContent('coordonnees', form));
 }
 
 function renderReleves(ctx) {
@@ -758,14 +773,11 @@ function renderReleves(ctx) {
     state.releves = Object.fromEntries(fields.map(([e, fl]) => [e, fl.input.value.trim()]));
     ctx.go('paiement');
   };
-  return stepShell(ctx, 'releves', R.title, [
-    h('p', { class: 'souscription-step-subtitle' }, R.subtitle),
-    h('h3', {}, R.entryTitle),
-    h('p', {}, R.explanation),
+  const widget = [
     h('div', { class: 'souscription-form-row' }, fields.map(([, fl]) => fl.el)),
-    info(R.contact),
     h('p', { class: 'souscription-actions' }, button(T.next, { onclick: submit }), button(T.skip, { onclick: () => ctx.go('paiement') }, 'secondary')),
-  ]);
+  ];
+  return stepShell(ctx, 'releves', stepContent('releves', widget));
 }
 
 function renderPaiement(ctx) {
@@ -778,19 +790,16 @@ function renderPaiement(ctx) {
       name: 'jour', value: String(d), label: fmt(P.dayLabel, { jour: d }), checked: state.payDay === d,
     })),
   );
-  const err = h('p', { class: 'souscription-error', 'aria-live': 'polite' });
+  const err = errorLine();
   const iban = field({
     label: P.iban, name: 'iban', placeholder: 'FR76 •••• •••• •••• •••• •••• •••', disabled: true,
   });
-  return stepShell(ctx, 'paiement', P.title, [
-    info(`<strong>${P.argumentTitle}</strong><br>${P.argument}`),
+  const widget = [
     days,
     info(P.dayInfo),
     err,
     iban.el,
     h('p', { class: 'souscription-demo-inline' }, P.ibanDemo),
-    h('p', { class: 'souscription-legal' }, P.ibanInfo),
-    info(P.mensualite),
     h('p', { class: 'souscription-actions' }, button(T.next, {
       onclick: () => {
         const v = days.querySelector('input:checked');
@@ -799,43 +808,36 @@ function renderPaiement(ctx) {
         ctx.go('mandat');
       },
     })),
-  ]);
+  ];
+  return stepShell(ctx, 'paiement', stepContent('paiement', widget));
 }
 
 function renderMandat(ctx) {
   const M = T.mandat;
-  const err = h('p', { class: 'souscription-error', 'aria-live': 'polite' });
-  const parts = [h('p', {}, M.text)];
-  if (state.mandateSigned) {
-    parts.push(h('p', { class: 'souscription-success', role: 'status' }, icon('check'), M.signed));
-  } else {
-    parts.push(h('p', { class: 'souscription-actions' }, button(M.sign, { onclick: () => { state.mandateSigned = true; ctx.rerender(); } }, 'secondary')));
-  }
-  parts.push(h('p', {}, M.validateText), err, h('p', { class: 'souscription-actions' }, button(T.validate, {
-    onclick: () => {
-      if (!state.mandateSigned) { err.textContent = M.signError; return; }
-      ctx.go('confirmation');
-    },
-  })));
-  return stepShell(ctx, 'mandat', M.title, parts);
+  const err = errorLine();
+  const widget = [
+    state.mandateSigned
+      ? h('p', { class: 'souscription-success', role: 'status' }, icon('check'), M.signed)
+      : h('p', { class: 'souscription-actions' }, button(M.sign, { onclick: () => { state.mandateSigned = true; ctx.rerender(); } }, 'secondary')),
+    h('p', {}, M.validateText),
+    err,
+    h('p', { class: 'souscription-actions' }, button(T.validate, {
+      onclick: () => {
+        if (!state.mandateSigned) { err.textContent = M.signError; return; }
+        ctx.go('confirmation');
+      },
+    })),
+  ];
+  return stepShell(ctx, 'mandat', stepContent('mandat', widget));
 }
 
 function renderConfirmation(ctx) {
-  const C = T.confirmation;
-  const steps = C.steps[state.situation === 'CHF' ? 'CHF' : 'EMDM'];
-  return stepShell(ctx, 'confirmation', fmt(C.title, { prenom: state.coords.prenom || '' }), [
-    h('p', { class: 'souscription-step-subtitle' }, fmt(C.subtitle, { date: state.date ? longDate(state.date) : '' })),
-    h('p', { class: 'souscription-success', role: 'status' }, icon('check'), `${C.mail} ${C.mailDemo}`),
-    info(`<strong>${C.infoTitle}</strong> ${C.info}`),
-    h('h3', {}, C.stepsTitle),
-    h('ol', { class: 'souscription-timeline' }, steps.map((s) => h('li', {}, h('h4', {}, s.title), h('p', {}, s.desc)))),
-    h(
-      'p',
-      { class: 'souscription-actions' },
-      h('a', { class: 'button primary', href: '/' }, C.home),
-      button(C.restart, { onclick: () => { state = initialState(); ctx.go('projet'); } }, 'secondary'),
-    ),
-  ], { recap: false });
+  const vars = { prenom: state.coords.prenom || '', date: state.date ? longDate(state.date) : '' };
+  const widget = [
+    h('p', { class: 'souscription-demo-inline' }, T.confirmation.mailDemo),
+    h('p', { class: 'souscription-actions' }, button(T.confirmation.restart, { onclick: () => { state = initialState(); ctx.go('projet'); } }, 'secondary')),
+  ];
+  return stepShell(ctx, 'confirmation', stepContent('confirmation', widget, { vars }), { recap: false });
 }
 
 const RENDERERS = {
@@ -850,11 +852,11 @@ const RENDERERS = {
 
 /* ---------- block ---------- */
 export default function decorate(block) {
-  const authored = readAuthored(block);
+  const card = readCard(block);
   block.textContent = '';
-  const notice = h('p', { class: 'souscription-demo', role: 'note' }, T.demoNotice);
+  collectSections(block);
   const app = h('div', { class: 'souscription-app' });
-  block.append(notice, app);
+  block.prepend(h('p', { class: 'souscription-demo', role: 'note' }, T.demoNotice), app);
 
   const currentStep = () => {
     const id = window.location.hash.replace('#', '');
@@ -870,19 +872,19 @@ export default function decorate(block) {
   const ctx = {};
   ctx.rerender = () => {
     let id = currentStep();
-    const idx = STEPS.findIndex((s) => s.id === id);
-    if (idx > allowedIndex()) {
+    if (STEPS.findIndex((s) => s.id === id) > allowedIndex()) {
       id = STEPS[allowedIndex()].id;
       window.history.replaceState(null, '', id === 'projet' ? window.location.pathname : `#${id}`);
     }
     state.reached = Math.max(state.reached, STEPS.findIndex((s) => s.id === id));
+    unmountSections();
     app.textContent = '';
-    app.append(id === 'projet' ? renderProjet(ctx, authored) : RENDERERS[id](ctx));
+    app.append(id === 'projet' ? renderProjet(ctx, card) : RENDERERS[id](ctx));
     if (lastStep !== null && lastStep !== id) {
       block.scrollIntoView({ behavior: 'smooth', block: 'start' });
       app.querySelector('.souscription-step-title, .souscription-card-title')?.focus({ preventScroll: true });
     } else if (id === 'projet' && state.layer) {
-      app.querySelector('.souscription-layer button, .souscription-layer input')?.focus({ preventScroll: true });
+      app.querySelector('.souscription-layer input, .souscription-layer button')?.focus({ preventScroll: true });
     }
     lastStep = id;
   };

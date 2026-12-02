@@ -1034,3 +1034,99 @@
     display: inline;
   }
 }
+
+/* ---------- authored step sections shown inside the app ---------- */
+.souscription .souscription-store {
+  display: none;
+}
+
+.souscription .souscription-step-content .section {
+  margin: 0;
+  padding: 0;
+}
+
+.souscription .souscription-step-content .section > div {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.souscription .souscription-step-content p,
+.souscription .souscription-step-content ol,
+.souscription .souscription-step-content ul {
+  margin: 15px 0 0;
+}
+
+.souscription .souscription-step-content h3 {
+  margin-top: 25px;
+  font-size: 18px;
+}
+
+.souscription .souscription-step-content ol li + li {
+  margin-top: 15px;
+}
+
+.souscription .souscription-step-content .default-content-wrapper > p:first-of-type:not(:first-child) {
+  color: var(--text-muted-color);
+}
+
+.souscription .souscription-widget {
+  margin-top: 20px;
+}
+
+.souscription .souscription-layer .souscription-step-title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.souscription .souscription-layer .souscription-step-content p {
+  color: var(--text-muted-color);
+  font-size: var(--body-font-size-s);
+}
+
+.souscription .souscription-submit {
+  display: flex;
+  margin: 25px auto 0;
+}
+
+.souscription .souscription-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.souscription .souscription-offer-desc p {
+  margin: 0;
+}
+
+.souscription .souscription-offer-desc p + p {
+  margin-top: 8px;
+}
+
+.souscription .souscription-offer-desc strong {
+  color: #e01b78;
+}
+
+.souscription .souscription-step-content .cards-icon-wrapper {
+  margin-top: 20px;
+}
+
+@media (width >= 900px) {
+  .souscription .souscription-layer .souscription-step-title {
+    font-size: 24px;
+  }
+}
+
+.souscription .souscription-step-content .souscription-offer h3 {
+  margin-top: 0;
+  font-size: 20px;
+}
+
+.souscription .souscription-offer:has(.souscription-badge) {
+  padding-top: 45px;
+}
