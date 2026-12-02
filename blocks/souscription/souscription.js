@@ -5,7 +5,7 @@
  * visitor's answers in memory only: it calls no service and sends no data anywhere.
  */
 import {
-  STEPS, TEXTS, OFFERS, OPTIONS, SAMPLE_ADDRESSES,
+  STEPS, TEXTS, OFFERS, OPTIONS, SAMPLE_ADDRESSES, AUTHORING, LIST_GROUPS,
 } from './souscription-config.js';
 
 const ICONS = new URL('./icons/', import.meta.url).href;
@@ -108,13 +108,108 @@ const matches = (item) => (item.energies.length === state.energies.length
   : false);
 
 /* ---------- authored content ---------- */
+/* cell value: plain text, or the inner HTML when the author used formatting */
+function cellValue(cell) {
+  let node = cell;
+  if (cell.children.length === 1 && cell.firstElementChild.tagName === 'P') node = cell.firstElementChild;
+  const html = node.innerHTML.trim();
+  return /<(?!br\b)[a-z]/i.test(html) || html.includes('<br') ? html : node.textContent.trim();
+}
+
+const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '');
+const parseEnergies = (v) => {
+  const t = v.toLowerCase();
+  const out = [];
+  if (/lec/.test(t)) out.push('elec');
+  if (/gaz/.test(t)) out.push('gaz');
+  return out.length ? out : ['elec'];
+};
+const parsePrice = (v) => Number.parseFloat(String(v).replace(',', '.').replace(/[^\d.]/g, '')) || 0;
+
+function setPath(path, value) {
+  if (path.startsWith('steps.')) {
+    const step = STEPS.find((st) => st.id === path.slice(6));
+    if (step) step.label = value;
+    return;
+  }
+  if (path === 'paiement.days') {
+    const days = String(value).split(/[,;\s]+/).map(Number).filter((d) => d >= 1 && d <= 31);
+    if (days.length) T.paiement.days = days;
+    return;
+  }
+  const keys = path.split('.');
+  const last = keys.pop();
+  const target = keys.reduce((o, k) => (o ? o[k] : undefined), T);
+  if (target && typeof target[last] === 'string') target[last] = value;
+}
+
+/* list group rows -> config arrays (an empty group keeps the defaults) */
+function applyLists(lists) {
+  const text = (c) => (c ? c.textContent.trim() : '');
+  const replace = (arr, items) => { if (items.length) arr.splice(0, arr.length, ...items); };
+  replace(OFFERS, (lists.offres || []).map((r) => ({
+    id: slug(text(r[0])),
+    name: text(r[0]),
+    energies: parseEnergies(text(r[1])),
+    badge: text(r[2]) || undefined,
+    promo: text(r[3]) || undefined,
+    desc: r[4] ? cellValue(r[4]) : '',
+    price: parsePrice(text(r[5])),
+  })).filter((o) => o.name));
+  replace(OPTIONS, (lists.options || []).map((r) => ({
+    id: slug(text(r[0])), name: text(r[0]), energies: parseEnergies(text(r[1])), desc: r[2] ? cellValue(r[2]) : '', price: parsePrice(text(r[3])),
+  })).filter((o) => o.name));
+  const icons = T.offre.reassurance.map((x) => x.icon);
+  replace(T.offre.reassurance, (lists.reassurance || []).filter((r) => r[0])
+    .map((r, i) => ({ icon: icons[i % icons.length], html: cellValue(r[0]) })));
+  replace(T.confirmation.steps.EMDM, (lists.etapesEMDM || []).map((r) => ({ title: text(r[0]), desc: r[1] ? cellValue(r[1]) : '' })).filter((x) => x.title));
+  replace(T.confirmation.steps.CHF, (lists.etapesCHF || []).map((r) => ({ title: text(r[0]), desc: r[1] ? cellValue(r[1]) : '' })).filter((x) => x.title));
+  replace(SAMPLE_ADDRESSES, (lists.adresses || []).map((r) => text(r[0])).filter(Boolean));
+}
+
+/*
+ * Reads the block table: the first rows (no group) are the step-1 card; then a one-cell row
+ * opens a group ("Étape : Offre", "Liste : Offres", ...) whose rows override the defaults.
+ */
 function readAuthored(block) {
   const cfg = {};
+  const lists = {};
+  let group = null;
+  const norm = (t) => t.replace(/\s+/g, ' ').trim().toLowerCase();
+  const fieldGroups = Object.fromEntries(AUTHORING.map((g) => [norm(g.group), g]));
+  const listGroups = Object.fromEntries(Object.entries(LIST_GROUPS)
+    .map(([k, g]) => [norm(g.group), { key: k, ...g }]));
+
   [...block.children].forEach((row) => {
-    const [k, v] = row.children;
-    if (!k || !v) return;
-    cfg[k.textContent.trim().toLowerCase()] = v;
+    const cells = [...row.children];
+    if (!cells.length) return;
+    const first = norm(cells[0].textContent);
+    if (cells.length === 1 && (fieldGroups[first] || listGroups[first])) {
+      group = fieldGroups[first] || listGroups[first];
+      return;
+    }
+    if (!group) {
+      const [, value] = cells;
+      if (value) cfg[first] = value;
+      return;
+    }
+    if (group.columns) {
+      // skip the column-names row
+      if (cells.every((c, i) => norm(c.textContent) === norm(group.columns[i] || ''))) return;
+      (lists[group.key] ||= []).push(cells);
+      return;
+    }
+    const match = group.fields.find(([label]) => norm(label) === first);
+    if (match && cells[1]) {
+      const [, path] = match;
+      const link = path.endsWith('Href') ? cells[1].querySelector('a') : null;
+      setPath(path, link ? link.getAttribute('href') : cellValue(cells[1]));
+    }
   });
+  applyLists(lists);
+
   return {
     title: cfg.titre?.textContent.trim() || 'Commençons par trouver l’offre qu’il vous faut',
     hook: cfg.accroche?.querySelector('h1, h2, h3')?.textContent.trim() || cfg.accroche?.textContent.trim() || '',

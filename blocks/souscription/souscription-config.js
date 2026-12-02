@@ -245,3 +245,152 @@ export const SAMPLE_ADDRESSES = [
   '6 Rue Nationale, 59000 Lille',
   '18 Boulevard Victor Hugo, 44000 Nantes',
 ];
+
+/*
+ * Authoring model: every text above can be overridden from the block table.
+ * A one-cell row is a group header (e.g. "Étape : Offre"); the rows below it are
+ * "label | value". List groups (Offres, Options, ...) use one row per item.
+ * The import writes all groups with the default values, so authors see every field.
+ */
+export const AUTHORING = [
+  {
+    group: 'Général',
+    fields: [
+      ['Message prototype', 'demoNotice'], ['Bouton retour', 'back'], ['Bouton valider', 'validate'],
+      ['Bouton continuer', 'next'], ['Bouton passer', 'skip'], ['Champ obligatoire', 'required'],
+      ['Étape Offre (barre de progression)', 'steps.offre'], ['Étape Options (barre de progression)', 'steps.options'],
+      ['Étape Coordonnées (barre de progression)', 'steps.coordonnees'], ['Étape Relevés (barre de progression)', 'steps.releves'],
+      ['Étape Paiement (barre de progression)', 'steps.paiement'], ['Étape Mandat (barre de progression)', 'steps.mandat'],
+    ],
+  },
+  {
+    group: 'Étape : Mon projet',
+    fields: [
+      ['Question énergies', 'projet.questions.energies'], ['Question situation', 'projet.questions.situation'],
+      ['Question date', 'projet.questions.date'], ['Question adresse', 'projet.questions.adresse'],
+      ['Message si incomplet', 'projet.ctaError'],
+      ['Code parrainage : exemple', 'projet.promo.placeholder'], ['Code parrainage : bouton', 'projet.promo.apply'],
+      ['Code parrainage : accepté', 'projet.promo.ok'], ['Code parrainage : erreur', 'projet.promo.error'],
+    ],
+  },
+  {
+    group: 'Panneau : Énergies',
+    fields: [
+      ['Titre', 'projet.energies.title'], ['Électricité', 'projet.energies.elec'], ['Gaz', 'projet.energies.gaz'],
+      ['Information', 'projet.energies.info'], ['Erreur', 'projet.energies.error'],
+      ['Réponse électricité', 'projet.energies.answers.elec'], ['Réponse gaz', 'projet.energies.answers.gaz'],
+      ['Réponse électricité et gaz', 'projet.energies.answers.both'],
+    ],
+  },
+  {
+    group: 'Panneau : Client et situation',
+    fields: [
+      ['Titre client', 'projet.client.title'], ['Réponse oui', 'projet.client.yes'], ['Réponse non', 'projet.client.no'],
+      ['Information déjà client', 'projet.client.yesInfo'], ['Bouton connexion', 'projet.client.yesLink'],
+      ['Lien connexion', 'projet.client.yesHref'], ['Titre situation', 'projet.situation.title'],
+      ['Emménagement', 'projet.situation.EMDM'], ['Changement de fournisseur', 'projet.situation.CHF'],
+      ['Erreur', 'projet.situation.error'],
+    ],
+  },
+  {
+    group: 'Panneau : Date',
+    fields: [
+      ['Titre', 'projet.date.title'], ['Information', 'projet.date.info'], ['Mois précédent', 'projet.date.prev'],
+      ['Mois suivant', 'projet.date.next'], ['Erreur', 'projet.date.error'],
+    ],
+  },
+  {
+    group: 'Panneau : Adresse',
+    fields: [
+      ['Titre emménagement', 'projet.adresse.title'], ['Titre changement de fournisseur', 'projet.adresse.titleCHF'],
+      ['Choix saisie manuelle', 'projet.adresse.manual'], ['Choix PDL/PCE', 'projet.adresse.auto'],
+      ['Information emménagement', 'projet.adresse.infoEMDM'], ['Information changement de fournisseur', 'projet.adresse.infoCHF'],
+      ['Titre saisie', 'projet.adresse.manualTitle'], ['Libellé adresse', 'projet.adresse.addressLabel'],
+      ['Exemple adresse', 'projet.adresse.addressPlaceholder'], ['Aucun résultat', 'projet.adresse.noResult'],
+      ['Libellé suggestions', 'projet.adresse.suggestionsHelp'], ['Libellé ancien occupant', 'projet.adresse.occupantLabel'],
+      ['Exemple ancien occupant', 'projet.adresse.occupantPlaceholder'], ['Libellé PDL/PCE', 'projet.adresse.pdlLabel'],
+      ['Exemple PDL/PCE', 'projet.adresse.pdlPlaceholder'], ['Erreur PDL/PCE', 'projet.adresse.pdlError'],
+      ['Erreur adresse', 'projet.adresse.addressError'], ['Consentement', 'projet.adresse.consent'],
+      ['Bouton', 'projet.adresse.submit'],
+    ],
+  },
+  {
+    group: 'Étape : Offre',
+    fields: [
+      ['Titre', 'offre.title'], ['Information', 'offre.estimation'], ['Bouton choisir', 'offre.choose'],
+      ['Bouton choisi', 'offre.chosen'], ['Mention prix', 'offre.priceNote'], ['Titre réassurance', 'offre.reassuranceTitle'],
+    ],
+  },
+  {
+    group: 'Étape : Options',
+    fields: [
+      ['Titre', 'options.title'], ['Sous-titre', 'options.subtitle'], ['Information', 'options.reassurance'],
+      ['Bouton ajouter', 'options.add'], ['Bouton ajoutée', 'options.added'],
+    ],
+  },
+  {
+    group: 'Étape : Coordonnées',
+    fields: [
+      ['Titre', 'coordonnees.title'], ['Civilité', 'coordonnees.civility'], ['Madame', 'coordonnees.madame'],
+      ['Monsieur', 'coordonnees.monsieur'], ['Prénom', 'coordonnees.firstName'], ['Nom', 'coordonnees.lastName'],
+      ['E-mail', 'coordonnees.email'], ['Téléphone', 'coordonnees.phone'], ['Date de naissance', 'coordonnees.birthdate'],
+      ['Erreur e-mail', 'coordonnees.emailError'], ['Erreur téléphone', 'coordonnees.phoneError'],
+      ['Consentement ENGIE', 'coordonnees.rgpdEngie'], ['Consentement partenaires', 'coordonnees.rgpdPartners'],
+      ['Titre documents', 'coordonnees.documentsTitle'], ['Titre facture en ligne', 'coordonnees.felTitle'],
+      ['Texte facture en ligne', 'coordonnees.felDesc'], ['Mention Bloctel', 'coordonnees.bloctel'],
+      ['Consentement parrainage', 'coordonnees.parrainage'],
+    ],
+  },
+  {
+    group: 'Étape : Relevés',
+    fields: [
+      ['Titre', 'releves.title'], ['Sous-titre', 'releves.subtitle'], ['Titre saisie', 'releves.entryTitle'],
+      ['Explication', 'releves.explanation'], ['Index électricité', 'releves.elec'], ['Index gaz', 'releves.gaz'],
+      ['Information conseiller', 'releves.contact'], ['Erreur', 'releves.numberError'],
+    ],
+  },
+  {
+    group: 'Étape : Paiement',
+    fields: [
+      ['Titre', 'paiement.title'], ['Titre mensualisation', 'paiement.argumentTitle'], ['Texte mensualisation', 'paiement.argument'],
+      ['Titre date de prélèvement', 'paiement.dayTitle'], ['Jours de prélèvement', 'paiement.days'],
+      ['Libellé jour', 'paiement.dayLabel'], ['Information date', 'paiement.dayInfo'], ['Erreur date', 'paiement.dayError'],
+      ['Libellé IBAN', 'paiement.iban'], ['Mention prototype IBAN', 'paiement.ibanDemo'], ['Information IBAN', 'paiement.ibanInfo'],
+      ['Information mensualité', 'paiement.mensualite'],
+    ],
+  },
+  {
+    group: 'Étape : Mandat',
+    fields: [
+      ['Titre', 'mandat.title'], ['Texte', 'mandat.text'], ['Bouton signer', 'mandat.sign'], ['Mandat signé', 'mandat.signed'],
+      ['Texte validation', 'mandat.validateText'], ['Erreur', 'mandat.signError'],
+    ],
+  },
+  {
+    group: 'Étape : Confirmation',
+    fields: [
+      ['Titre', 'confirmation.title'], ['Sous-titre', 'confirmation.subtitle'], ['E-mail envoyé', 'confirmation.mail'],
+      ['Mention prototype e-mail', 'confirmation.mailDemo'], ['Titre information', 'confirmation.infoTitle'],
+      ['Information', 'confirmation.info'], ['Titre étapes', 'confirmation.stepsTitle'], ['Bouton retour au site', 'confirmation.home'],
+      ['Bouton recommencer', 'confirmation.restart'],
+    ],
+  },
+  {
+    group: 'Récapitulatif',
+    fields: [
+      ['Titre', 'recap.title'], ['Énergies', 'recap.energies'], ['Situation', 'recap.situation'], ['Début du contrat', 'recap.date'],
+      ['Adresse', 'recap.adresse'], ['Offre', 'recap.offre'], ['Options', 'recap.options'], ['Total', 'recap.total'],
+      ['Aucune option', 'recap.none'], ['Modifier', 'recap.edit'],
+    ],
+  },
+];
+
+/* list groups: one row per item, cells in the order of `columns` */
+export const LIST_GROUPS = {
+  offres: { group: 'Liste : Offres', columns: ['Nom', 'Énergies (électricité, gaz)', 'Badge', 'Avantage', 'Description', 'Prix mensuel (€)'] },
+  options: { group: 'Liste : Options', columns: ['Nom', 'Énergies (électricité, gaz)', 'Description', 'Prix mensuel (€)'] },
+  reassurance: { group: 'Liste : Réassurance (étape Offre)', columns: ['Texte'] },
+  etapesEMDM: { group: 'Liste : Et maintenant ? (emménagement)', columns: ['Titre', 'Description'] },
+  etapesCHF: { group: 'Liste : Et maintenant ? (changement de fournisseur)', columns: ['Titre', 'Description'] },
+  adresses: { group: 'Liste : Adresses d’exemple', columns: ['Adresse'] },
+};
